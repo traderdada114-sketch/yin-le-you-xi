@@ -13,13 +13,13 @@
     --gold:#ffc94d; --good:#3ddc97; --bad:#ff6b81; --accent:#8b7bff;
     --do:#ff5a5a; --re:#ff9f43; --mi:#ffd93d; --fa:#3ddc97; --sol:#38b6ff; --la:#8b7bff; --si:#e06bff;
     --radius:18px;
-    --shadow:0 18px 40px rgba(0,0,0,.35);
+    --shadow:0 14px 34px rgba(0,0,0,.32);
   }
   @media (prefers-color-scheme: light){
     :root{
       --bg:#efeafd; --bg2:#e2d9fb; --panel:#ffffff; --panel2:#f4f0ff;
-      --ink:#241c4d; --muted:#6a5f9e; --line:#d8cff5;
-      --shadow:0 14px 32px rgba(60,40,140,.16);
+      --ink:#241c4d; --muted:#655a96; --line:#d8cff5;
+      --shadow:0 12px 28px rgba(60,40,140,.14);
     }
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -27,93 +27,191 @@
   body{
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
     background:
-      radial-gradient(900px 480px at 85% -10%, rgba(139,123,255,.35), transparent 60%),
-      radial-gradient(700px 420px at -10% 30%, rgba(56,182,255,.22), transparent 60%),
+      radial-gradient(900px 480px at 85% -10%, rgba(139,123,255,.32), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(56,182,255,.20), transparent 60%),
       linear-gradient(180deg,var(--bg),var(--bg2));
     color:var(--ink); min-height:100vh;
   }
-  .wrap{max-width:920px;margin:0 auto;padding:18px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-  .staff{position:relative;height:54px;margin:2px 0 6px;opacity:.9;color:var(--ink)}
+  button{font:inherit;}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .wrap{max-width:940px;margin:0 auto;padding:16px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  .staff{position:relative;height:46px;margin:0 0 4px;opacity:.9;color:var(--ink)}
   .staff svg{width:100%;height:100%;display:block}
-  .lead{font-size:15px;color:var(--muted);margin:0 2px 14px;line-height:1.6}
+  .lead{font-size:15px;color:var(--muted);margin:0 2px 12px;line-height:1.6}
   .lead b{color:var(--ink)}
-  .scorebar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .chip{flex:1 1 100px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);}
-  .chip .k{font-size:12px;color:var(--muted);letter-spacing:.08em}
-  .chip .v{font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
-  .chip .v small{font-size:13px;color:var(--muted);font-weight:600}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-  .tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:var(--radius);padding:14px 10px 12px;cursor:pointer;text-align:center;font:inherit;transition:transform .12s ease,border-color .12s ease,background .12s ease;min-height:84px;}
+
+  /* 顶部工具栏：声音 + 成绩，常驻可见 */
+  .toolbar{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:10px 14px;margin-bottom:12px;}
+  .sound-btn{display:inline-flex;align-items:center;gap:8px;appearance:none;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;
+    padding:9px 16px;min-height:44px;font-weight:800;font-size:15px;transition:border-color .15s,background .15s;}
+  .sound-btn svg{width:20px;height:20px;flex:none}
+  .sound-btn .waves{transition:opacity .15s}
+  .sound-btn.muted{border-color:var(--bad);color:var(--bad)}
+  .sound-btn.muted .waves{opacity:0}
+  .sound-btn .slash{opacity:0;transition:opacity .15s}
+  .sound-btn.muted .slash{opacity:1}
+  .sound-btn.pulse{animation:pulse .5s ease 2}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,201,77,.55)}}
+  .vol{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:700}
+  .vol input[type=range]{width:110px;accent-color:var(--accent);height:28px;cursor:pointer}
+  .stats{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .stat{text-align:right}
+  .stat .k{font-size:11px;color:var(--muted);letter-spacing:.08em}
+  .stat .v{font-size:21px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:12px;color:var(--muted);font-weight:600}
+  .mini-btn{appearance:none;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;min-height:36px}
+  .mini-btn:hover{color:var(--ink);border-color:var(--accent)}
+  .toolbar-msg{width:100%;font-size:13px;color:var(--gold);font-weight:700}
+  .toolbar-msg:empty{display:none}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:var(--radius);padding:13px 10px 11px;cursor:pointer;text-align:center;
+    transition:transform .12s ease,border-color .12s ease,background .12s ease;min-height:82px;}
   .tab:hover{transform:translateY(-2px)}
-  .tab .glyph{font-size:26px;line-height:1;display:block;margin-bottom:6px}
+  .tab svg{width:27px;height:27px;display:block;margin:0 auto 5px;color:var(--accent)}
+  .tab[aria-selected="true"] svg{color:var(--gold)}
   .tab .t{font-weight:800;font-size:16px;display:block}
   .tab .d{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
   .tab[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset, var(--shadow)}
-  .stage{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px 18px 22px;position:relative;overflow:hidden;}
+
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:20px 18px 20px;position:relative;}
   .stage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .stage h2{margin:0;font-size:22px}
-  .stage .rule{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0 0;max-width:560px}
-  .level{font-size:13px;font-weight:700;color:var(--gold);border:1px solid var(--line);background:var(--panel2);padding:6px 12px;border-radius:999px;white-space:nowrap}
-  .prompt{margin:18px 0 6px;text-align:center;font-size:19px;font-weight:800;min-height:30px;line-height:1.5;}
-  .prompt .sub{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
-  .feedback{text-align:center;min-height:26px;font-size:15px;font-weight:700;margin:4px 0 10px;line-height:1.5}
-  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
-  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
-  .btn{appearance:none;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;padding:13px 22px;border-radius:999px;min-height:48px;background:linear-gradient(135deg,var(--accent),#6a4dff);color:#fff;box-shadow:0 10px 22px rgba(106,77,255,.35);transition:transform .12s ease,opacity .12s ease;}
-  .btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
-  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  .dots{display:flex;gap:7px;justify-content:center;margin:12px 0 2px;min-height:12px;flex-wrap:wrap}
+  .stage .rule{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0 0;max-width:600px}
+  .stage .rule b{color:var(--ink)}
+  .level{font-size:13px;font-weight:700;color:var(--gold);border:1px solid var(--line);
+    background:var(--panel2);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .progress-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
+  .progress-label{font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .dots{display:flex;gap:6px;flex-wrap:wrap}
   .dot{width:11px;height:11px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
   .dot.on{background:var(--gold);transform:scale(1.25)}
   .dot.done{background:var(--good)}
-  .piano{position:relative;display:flex;gap:5px;margin:16px auto 4px;max-width:680px}
-  .wkey{flex:1;appearance:none;border:1px solid var(--line);cursor:pointer;font:inherit;background:linear-gradient(180deg,#ffffff,#ece7fb);color:#241c4d;height:190px;border-radius:0 0 12px 12px;padding:0 0 12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;transition:transform .08s ease, filter .15s ease;position:relative;min-width:0}
+  .phase{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;
+    border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px}
+  .phase::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted)}
+  .phase.listen::before{background:var(--sol)}
+  .phase.act::before{background:var(--good)}
+  .phase.done::before{background:var(--gold)}
+  .prompt{margin:16px 0 4px;text-align:center;font-size:20px;font-weight:800;min-height:32px;line-height:1.45}
+  .prompt .sub{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+  .feedback{text-align:center;min-height:26px;font-size:15px;font-weight:700;margin:4px 0 8px;line-height:1.55}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)} .feedback.warn{color:var(--gold)}
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 2px}
+  .btn{appearance:none;border:none;cursor:pointer;font-weight:800;font-size:15px;padding:13px 24px;
+    border-radius:999px;min-height:50px;background:linear-gradient(135deg,var(--accent),#6a4dff);
+    color:#fff;box-shadow:0 10px 22px rgba(106,77,255,.32);transition:transform .12s ease,opacity .12s ease;}
+  .btn:hover:not(:disabled){transform:translateY(-1px)} .btn:active:not(:disabled){transform:scale(.97)}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.stop{background:transparent;color:var(--bad);border:1px solid var(--bad);box-shadow:none}
+  .btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+  .legend{text-align:center;color:var(--muted);font-size:12.5px;margin:12px 0 0;line-height:1.6}
+
+  /* 琴键 */
+  .piano{position:relative;display:flex;gap:4px;margin:14px auto 4px;max-width:680px}
+  .wkey{flex:1;appearance:none;border:1px solid var(--line);cursor:pointer;
+    background:linear-gradient(180deg,#ffffff,#ece7fb);color:#241c4d;height:190px;
+    border-radius:0 0 12px 12px;padding:0 0 12px;display:flex;flex-direction:column;
+    justify-content:flex-end;align-items:center;gap:5px;transition:transform .08s ease,filter .15s ease,opacity .15s;
+    position:relative;min-width:0}
   .wkey .sol{font-size:17px;font-weight:900}
   .wkey .nm{font-size:11px;color:#7a6fb0;font-weight:700}
   .wkey .bar{width:70%;height:9px;border-radius:99px}
-  .wkey:active{transform:translateY(3px)}
-  .wkey.hit{filter:brightness(1.06) saturate(1.4);box-shadow:0 0 0 3px var(--good) inset}
-  .wkey.wrong{box-shadow:0 0 0 3px var(--bad) inset;animation:shake .35s ease}
+  .wkey:active:not(:disabled){transform:translateY(3px)}
+  .wkey:disabled{cursor:default}
+  .wkey.locked{opacity:.38;filter:grayscale(.7)}
+  .wkey.hit{filter:brightness(1.05) saturate(1.4);box-shadow:0 0 0 3px var(--good) inset}
+  .wkey.wrong{box-shadow:0 0 0 3px var(--bad) inset;opacity:.55}
   .wkey.reveal{box-shadow:0 0 0 3px var(--gold) inset}
-  .bkey{position:absolute;top:0;width:8.5%;height:112px;z-index:2;cursor:pointer;appearance:none;border:none;border-radius:0 0 8px 8px;padding:0 0 8px;background:linear-gradient(180deg,#3a3358,#17122e);color:#cfc6f5;display:flex;align-items:flex-end;justify-content:center;font:inherit;font-size:10px;font-weight:700;box-shadow:0 8px 14px rgba(0,0,0,.4);transition:transform .08s ease;}
-  .bkey:active{transform:translateY(3px)}
+  .bkey{position:absolute;top:0;width:7.8%;height:112px;z-index:2;cursor:pointer;appearance:none;border:none;
+    border-radius:0 0 8px 8px;padding:0 0 8px;background:linear-gradient(180deg,#3a3358,#17122e);color:#cfc6f5;
+    display:flex;align-items:flex-end;justify-content:center;font-size:10px;font-weight:700;
+    box-shadow:0 8px 14px rgba(0,0,0,.4);transition:transform .08s ease,opacity .15s;}
+  .bkey:active:not(:disabled){transform:translateY(3px)}
+  .bkey:disabled{cursor:default}
+  .bkey.locked{opacity:.35}
   .bkey.hit{box-shadow:0 0 0 3px var(--good) inset}
-  .bkey.wrong{box-shadow:0 0 0 3px var(--bad) inset;animation:shake .35s ease}
+  .bkey.wrong{box-shadow:0 0 0 3px var(--bad) inset;opacity:.55}
   .bkey.reveal{box-shadow:0 0 0 3px var(--gold) inset}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-  .beatrow{display:flex;gap:10px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
-  .beat{width:52px;height:52px;border-radius:16px;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--muted);transition:all .12s ease;}
+  .shake{animation:shake .35s ease}
+
+  /* 节奏 */
+  .count-display{text-align:center;font-size:44px;font-weight:900;color:var(--gold);height:56px;line-height:56px;
+    font-variant-numeric:tabular-nums}
+  .count-display.pop{animation:pop .3s ease}
+  @keyframes pop{40%{transform:scale(1.25)}}
+  .beatrow{display:flex;gap:10px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+  .beat{width:56px;height:60px;border-radius:16px;border:2px solid var(--line);background:var(--panel2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:21px;font-weight:900;color:var(--muted);transition:background .12s,transform .12s,border-color .12s,color .12s;}
+  .beat small{font-size:10px;font-weight:700;opacity:.75}
   .beat.accent{border-color:var(--gold)}
-  .beat.playing{background:var(--gold);color:#241c4d;transform:scale(1.14);border-color:var(--gold)}
-  .beat.rest{opacity:.4}
+  .beat.on-beat{color:var(--ink)}
+  .beat.playing{background:var(--gold);color:#241c4d;transform:scale(1.13);border-color:var(--gold)}
+  .beat.rest{opacity:.45}
   .beat.userhit{background:var(--good);color:#0c2b1e;border-color:var(--good)}
   .beat.usermiss{background:var(--bad);color:#fff;border-color:var(--bad)}
-  .pad{display:block;margin:18px auto 4px;width:min(320px,86%);height:150px;border-radius:26px;appearance:none;border:none;cursor:pointer;font:inherit;color:#fff;background:radial-gradient(circle at 50% 38%,#ff8a5c,#f04e6e 70%);box-shadow:0 16px 34px rgba(240,78,110,.4), inset 0 -8px 0 rgba(0,0,0,.18);font-size:21px;font-weight:900;letter-spacing:.06em;transition:transform .07s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
-  .pad:active,.pad.pressed{transform:scale(.96)}
-  .pad:disabled{opacity:.5;cursor:default}
-  .pad small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:4px;letter-spacing:0}
-  .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;margin:18px auto 4px}
-  .mpad{appearance:none;border:none;cursor:pointer;font:inherit;color:#241c4d;height:118px;border-radius:20px;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.16), 0 10px 20px rgba(0,0,0,.22);transition:transform .09s ease, filter .15s ease;opacity:.82;}
+  .pad{display:block;margin:16px auto 4px;width:min(320px,86%);height:142px;border-radius:26px;
+    appearance:none;border:none;cursor:pointer;color:#fff;
+    background:radial-gradient(circle at 50% 38%,#ff8a5c,#f04e6e 70%);
+    box-shadow:0 16px 34px rgba(240,78,110,.38), inset 0 -8px 0 rgba(0,0,0,.18);
+    font-size:21px;font-weight:900;letter-spacing:.06em;transition:transform .07s ease,opacity .15s,filter .15s;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+  .pad:active:not(:disabled),.pad.pressed{transform:scale(.96)}
+  .pad:disabled{opacity:.45;filter:grayscale(.45);cursor:not-allowed}
+  .pad small{display:block;font-size:13px;font-weight:600;opacity:.88;margin-top:4px;letter-spacing:0}
+
+  /* 旋律音块 */
+  .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;margin:14px auto 4px}
+  .mpad{appearance:none;border:none;cursor:pointer;color:#241c4d;height:112px;border-radius:20px;
+    font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.16), 0 10px 20px rgba(0,0,0,.20);
+    transition:transform .09s ease,filter .15s ease,opacity .15s;opacity:.85;}
   .mpad small{font-size:11px;font-weight:700;opacity:.7}
-  .mpad.lit{opacity:1;filter:brightness(1.25) saturate(1.3);transform:scale(1.05)}
-  .mpad:active{transform:scale(.96)}
-  .mpad.wrong{animation:shake .35s ease;filter:grayscale(.6)}
-  .howto{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-  .howto h3{margin:0 0 8px;font-size:16px}
-  .howto ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.85}
+  .mpad.lit{opacity:1;filter:brightness(1.28) saturate(1.3);transform:scale(1.05)}
+  .mpad:active:not(:disabled){transform:scale(.96)}
+  .mpad:disabled{cursor:default;opacity:.55}
+  .mpad.reveal{box-shadow:0 0 0 4px var(--gold) inset, inset 0 -8px 0 rgba(0,0,0,.16);opacity:1}
+  .mpad.wrongpick{filter:grayscale(.65);opacity:.6}
+
+  .howto{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow)}
+  .howto h3{margin:0 0 10px;font-size:16px}
+  .howto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .howto h4{margin:0 0 5px;font-size:14px}
+  .howto p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.75}
   .howto b{color:var(--ink)}
+  .howto .common{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .hidden{display:none !important}
+  @media (max-width:640px){
+    .toolbar{position:static}
+    .howto-grid{grid-template-columns:1fr;gap:12px}
+    .stats{margin-left:0;gap:14px}
+    .vol input[type=range]{width:84px}
+  }
   @media (max-width:560px){
     .tabs{gap:8px}
-    .tab{padding:12px 4px 10px;min-height:76px}
+    .tab{padding:11px 4px 9px;min-height:74px}
     .tab .t{font-size:14px}.tab .d{display:none}
-    .wkey{height:158px}.bkey{height:94px}
+    .tab svg{width:23px;height:23px}
+    .wkey{height:156px}.bkey{height:92px}
     .wkey .sol{font-size:14px}
-    .beat{width:42px;height:42px;font-size:17px;border-radius:13px}
+    .beat{width:44px;height:52px;font-size:17px;border-radius:13px}
+    .beatrow{gap:7px}
     .pads{gap:8px}
-    .mpad{height:96px;font-size:16px;border-radius:16px}
+    .mpad{height:92px;font-size:16px;border-radius:16px}
     .stage{padding:16px 12px 18px}
-    .chip .v{font-size:20px}
+    .stat .v{font-size:18px}
+    .prompt{font-size:18px}
+    .btn{padding:12px 18px}
+    .count-display{font-size:36px;height:46px;line-height:46px}
   }
   @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
 </style>
@@ -121,126 +219,218 @@
 <body>
 <div class="wrap">
   <div class="staff" aria-hidden="true">
-    <svg viewBox="0 0 900 54" preserveAspectRatio="none">
+    <svg viewBox="0 0 900 46" preserveAspectRatio="none">
       <g stroke="currentColor" stroke-width="1.4" opacity=".35">
-        <line x1="0" y1="8" x2="900" y2="8"/><line x1="0" y1="18" x2="900" y2="18"/>
-        <line x1="0" y1="28" x2="900" y2="28"/><line x1="0" y1="38" x2="900" y2="38"/>
-        <line x1="0" y1="48" x2="900" y2="48"/>
+        <line x1="0" y1="6" x2="900" y2="6"/><line x1="0" y1="15" x2="900" y2="15"/>
+        <line x1="0" y1="24" x2="900" y2="24"/><line x1="0" y1="33" x2="900" y2="33"/>
+        <line x1="0" y1="42" x2="900" y2="42"/>
       </g>
-      <g font-size="30" fill="currentColor">
-        <text x="30" y="44">𝄞</text>
-        <text x="820" y="40" fill="#ffc94d">♪</text>
-        <text x="760" y="30" fill="#38b6ff">♫</text>
-        <text x="120" y="34" fill="#ff5a5a">♪</text>
+      <g font-size="27" fill="currentColor">
+        <text x="30" y="40">𝄞</text>
+        <text x="820" y="36" fill="#ffc94d">♪</text>
+        <text x="760" y="27" fill="#38b6ff">♫</text>
+        <text x="120" y="31" fill="#ff5a5a">♪</text>
       </g>
     </svg>
   </div>
 
-  <p class="lead">三款把音乐知识写进规则里的小游戏：<b>耳朵听准、节奏踩稳、旋律记住</b>，才能得分升级。把声音打开，或者戴上耳机玩。</p>
+  <p class="lead">三款把音乐知识写进规则里的小游戏：<b>耳朵听准、节奏踩稳、旋律记住</b>，才能得分升级。声音开关和音量在下面工具栏，随时可关。</p>
 
-  <div class="scorebar" role="status" aria-label="成绩">
-    <div class="chip"><div class="k">总分</div><div class="v" id="uiScore">0</div></div>
-    <div class="chip"><div class="k">连对</div><div class="v" id="uiStreak">0 <small>连</small></div></div>
-    <div class="chip"><div class="k">最高连对</div><div class="v" id="uiBest">0 <small>连</small></div></div>
+  <div class="toolbar">
+    <button class="sound-btn" id="soundBtn" aria-pressed="false" aria-label="关闭声音">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/>
+        <g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></g>
+        <line class="slash" x1="15" y1="9" x2="21" y2="15"/><line class="slash" x1="21" y1="9" x2="15" y2="15"/>
+      </svg>
+      <span id="soundLabel">声音开</span>
+    </button>
+    <label class="vol">音量
+      <input type="range" id="volume" min="0" max="100" value="80" aria-label="音量">
+    </label>
+    <div class="stats" role="status" aria-label="成绩">
+      <div class="stat"><div class="k">总分</div><div class="v" id="uiScore">0</div></div>
+      <div class="stat"><div class="k">连对</div><div class="v" id="uiStreak">0 <small>连</small></div></div>
+      <div class="stat"><div class="k">最高连对</div><div class="v" id="uiBest">0 <small>连</small></div></div>
+      <button class="mini-btn" id="resetScore">清零分数</button>
+    </div>
+    <div class="toolbar-msg" id="toolbarMsg" aria-live="polite"></div>
   </div>
 
   <div class="tabs" role="tablist" aria-label="选择游戏">
-    <button class="tab" role="tab" id="tab-pitch" aria-selected="true" data-game="pitch">
-      <span class="glyph">🎧</span><span class="t">听音定位</span>
+    <button class="tab" role="tab" id="tab-pitch" aria-selected="true" aria-controls="stage-pitch" data-game="pitch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="1.6"/><rect x="17.5" y="13" width="4" height="7" rx="1.6"/>
+      </svg>
+      <span class="t">听音定位</span>
       <span class="d">听一个音，在琴键上找到它</span>
     </button>
-    <button class="tab" role="tab" id="tab-rhythm" aria-selected="false" data-game="rhythm">
-      <span class="glyph">🥁</span><span class="t">节奏跟打</span>
+    <button class="tab" role="tab" id="tab-rhythm" aria-selected="false" aria-controls="stage-rhythm" data-game="rhythm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+      </svg>
+      <span class="t">节奏跟打</span>
       <span class="d">听一段节奏，原样敲回来</span>
     </button>
-    <button class="tab" role="tab" id="tab-memory" aria-selected="false" data-game="memory">
-      <span class="glyph">🎵</span><span class="t">旋律记忆</span>
+    <button class="tab" role="tab" id="tab-memory" aria-selected="false" aria-controls="stage-memory" data-game="memory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>
+      </svg>
+      <span class="t">旋律记忆</span>
       <span class="d">记住旋律，一音不差弹回来</span>
     </button>
   </div>
 
-  <section class="stage" id="stage-pitch" aria-labelledby="tab-pitch">
+  <section class="stage" id="stage-pitch" role="tabpanel" aria-labelledby="tab-pitch">
     <div class="stage-head">
       <div>
-        <h2>🎧 听音定位</h2>
-        <p class="rule">先听参考音 <b>do</b>，再听神秘音，凭耳朵判断它在音阶的哪个位置，点对应的琴键。级别越高，音域越宽，还会混进黑键。</p>
+        <h2>听音定位</h2>
+        <p class="rule">先听参考音 <b>do</b>，再听神秘音，凭耳朵判断它在音阶的哪个位置，点对应的琴键。每题 <b>3 次机会</b>，答对 5 题升一级；灰色的键本级不会出现，点不了。</p>
       </div>
-      <span class="level" id="pitchLevel">第 1 级 · 白键</span>
+      <span class="level" id="pitchLevel">第 1 级 · do–sol 白键</span>
     </div>
-    <div class="dots" id="pitchDots"></div>
-    <p class="prompt" id="pitchPrompt">点「开始」听第一个音<span class="sub">没开局时，琴键也可以随便弹</span></p>
+    <div class="progress-row">
+      <span class="progress-label" id="pitchProgressLabel">本级答对 0/5</span>
+      <div class="dots" id="pitchDots"></div>
+      <button class="mini-btn" id="pitchReset">重置本游戏</button>
+      <span class="phase" id="pitchPhase">待机</span>
+    </div>
+    <p class="prompt" id="pitchPrompt">点「开始听音」听第一个音<span class="sub">没开局时，琴键可以随便弹着玩</span></p>
     <p class="feedback" id="pitchFeedback" aria-live="polite"></p>
     <div class="piano" id="piano" aria-label="钢琴键盘"></div>
     <div class="controls">
-      <button class="btn" id="pitchStart">▶ 开始听音</button>
-      <button class="btn ghost hidden" id="pitchReplay">🔁 再听一次</button>
-      <button class="btn ghost hidden" id="pitchRef">🎯 听参考音 do</button>
+      <button class="btn" id="pitchPrimary">开始听音</button>
+      <button class="btn ghost" id="pitchReplay" disabled>只听神秘音</button>
+      <button class="btn ghost" id="pitchRef" disabled>听参考音 do + 神秘音</button>
+      <button class="btn stop" id="pitchStop" disabled>停止</button>
     </div>
+    <p class="legend">第一次答对 100 分，第二次 60 分，第三次 30 分，连对另有加分。3 次都没答对会公布答案，不扣本级进度，但连对清零。</p>
   </section>
 
-  <section class="stage hidden" id="stage-rhythm" aria-labelledby="tab-rhythm">
+  <section class="stage hidden" id="stage-rhythm" role="tabpanel" aria-labelledby="tab-rhythm">
     <div class="stage-head">
       <div>
-        <h2>🥁 节奏跟打</h2>
-        <p class="rule">先听一小节节奏（亮起的格子就是要敲的拍），然后跟着节拍器的速度，在大鼓上把同样的节奏敲回来。敲在拍子上、空拍不乱敲，才算过。</p>
+        <h2>节奏跟打</h2>
+        <p class="rule">分三步：<b>①听一遍</b>（● 是要敲的拍，· 是空拍）→ <b>②点开始敲打</b>，等 4 拍预备 → <b>③跟着节拍器敲回来</b>，空拍不许乱敲。过关 4 段升一级。</p>
       </div>
-      <span class="level" id="rhythmLevel">第 1 级 · 4 拍</span>
+      <span class="level" id="rhythmLevel">第 1 级 · 4 拍 · 88 BPM</span>
     </div>
-    <div class="dots" id="rhythmDots"></div>
+    <div class="progress-row">
+      <span class="progress-label" id="rhythmProgressLabel">本级过关 0/4</span>
+      <div class="dots" id="rhythmDots"></div>
+      <button class="mini-btn" id="rhythmReset">重置本游戏</button>
+      <span class="phase" id="rhythmPhase">待机</span>
+    </div>
     <p class="prompt" id="rhythmPrompt">点「开始」听一段节奏</p>
     <p class="feedback" id="rhythmFeedback" aria-live="polite"></p>
+    <div class="count-display" id="countDisplay" aria-hidden="true"></div>
     <div class="beatrow" id="beatRow" aria-hidden="true"></div>
-    <button class="pad" id="drumPad" disabled>敲这里<small>也可以按空格键</small></button>
+    <button class="pad" id="drumPad" disabled>大鼓<small id="padHint">开始后才能敲</small></button>
     <div class="controls">
-      <button class="btn" id="rhythmStart">▶ 开始</button>
-      <button class="btn ghost hidden" id="rhythmReplay">🔁 再听一次</button>
+      <button class="btn" id="rhythmPrimary">开始</button>
+      <button class="btn ghost" id="rhythmReplay" disabled>再听一遍</button>
+      <button class="btn stop" id="rhythmStop" disabled>停止</button>
     </div>
+    <p class="legend">敲中至少四分之三的拍、且多敲不超过 1 下算过关；一拍不差是完美。敲的时候也可以按空格键。</p>
   </section>
 
-  <section class="stage hidden" id="stage-memory" aria-labelledby="tab-memory">
+  <section class="stage hidden" id="stage-memory" role="tabpanel" aria-labelledby="tab-memory">
     <div class="stage-head">
       <div>
-        <h2>🎵 旋律记忆</h2>
-        <p class="rule">听一段旋律亮起的音块，然后按同样的顺序点回来。每一轮旋律都会变长一个音，记错一个就从头再来——看你能记到多长。</p>
+        <h2>旋律记忆</h2>
+        <p class="rule">听一段旋律亮起的音块，然后按同样的顺序点回来。每过一轮旋律<b>变长一个音</b>；点错一个，本轮结束，从 3 个音重新挑战。</p>
       </div>
       <span class="level" id="memoryLevel">旋律长度 3</span>
     </div>
-    <div class="dots" id="memoryDots"></div>
-    <p class="prompt" id="memoryPrompt">点「开始」听第一段旋律</p>
+    <div class="progress-row">
+      <span class="progress-label" id="memoryProgressLabel">还没开始</span>
+      <div class="dots" id="memoryDots"></div>
+      <button class="mini-btn" id="memoryReset">重置本游戏</button>
+      <span class="phase" id="memoryPhase">待机</span>
+    </div>
+    <p class="prompt" id="memoryPrompt">点「开始」听第一段旋律<span class="sub">没开局时，音块可以随便点着玩</span></p>
     <p class="feedback" id="memoryFeedback" aria-live="polite"></p>
     <div class="pads" id="memoryPads"></div>
     <div class="controls">
-      <button class="btn" id="memoryStart">▶ 开始</button>
-      <button class="btn ghost hidden" id="memoryReplay">🔁 再听一次</button>
+      <button class="btn" id="memoryPrimary">开始</button>
+      <button class="btn ghost" id="memoryReplay" disabled>再听一遍（每轮 1 次）</button>
+      <button class="btn stop" id="memoryStop" disabled>停止</button>
     </div>
+    <p class="legend">作答时可以重听一次，但本轮得分减半。颜色顺序和音高顺序一致：红低、紫高。</p>
   </section>
 
   <div class="howto">
-    <h3>怎么玩得更好</h3>
-    <ul>
-      <li><b>听音定位：</b>先在心里唱一遍 do–re–mi–fa–sol–la–si，再把神秘音往音阶上对。答对 5 题升一级。</li>
-      <li><b>节奏跟打：</b>听的时候跟着点头数拍子；空拍（暗格子）要忍住不敲，这也是节奏的一部分。</li>
-      <li><b>旋律记忆：</b>把旋律唱出来再点，嘴巴记住的比眼睛牢。颜色顺序和音高顺序一致：红低、紫高。</li>
-      <li>连对越长，每题得分越高。三个游戏的分数记在一起，换着玩不丢分。</li>
-    </ul>
+    <h3>规则与技巧</h3>
+    <div class="howto-grid">
+      <div>
+        <h4>听音定位</h4>
+        <p>先在心里唱一遍 do–re–mi–fa–sol，再把神秘音往音阶上对。第 1 级只出 do–sol，第 2 级扩到高音 do′，第 3 级加入黑键，<b>第 4 级不再自动给参考音</b>（可手动点按钮听）。</p>
+      </div>
+      <div>
+        <h4>节奏跟打</h4>
+        <p>听的时候跟着点头数拍子。预备拍会显示 4-3-2-1，数到 1 的下一拍就是第 1 拍。空拍忍住不敲，这也是节奏的一部分。</p>
+      </div>
+      <div>
+        <h4>旋律记忆</h4>
+        <p>把旋律唱出来再点，嘴巴记住的比眼睛牢。聆听时音块是锁定的，轮到你时才会亮起可点状态。</p>
+      </div>
+    </div>
+    <p class="common">三个游戏共用总分和连对，连对越长每题加分越多（最高 +50）。<b>切换标签或点「停止」会立刻停掉当前轮的声音和计时</b>，但等级、进度和分数都保留；想从头练某个游戏，点它进度行里的「重置本游戏」。</p>
   </div>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var AC = null, master = null;
+  function $(id){ return document.getElementById(id); }
+
+  /* ============ 音频引擎：所有声音可统一停止 / 静音 ============ */
+  var AC = null, master = null, voices = [];
+  var muted = false, volume = 0.8;
   function audio(){
     if(!AC){
       var Ctx = window.AudioContext || window.webkitAudioContext;
       AC = new Ctx();
-      master = AC.createGain(); master.gain.value = 0.9;
+      master = AC.createGain();
+      master.gain.value = muted ? 0 : volume * 0.9;
       var comp = AC.createDynamicsCompressor();
       master.connect(comp); comp.connect(AC.destination);
     }
     if(AC.state === "suspended") AC.resume();
     return AC;
   }
+  function track(src){
+    voices.push(src);
+    src.onended = function(){
+      var i = voices.indexOf(src);
+      if(i >= 0) voices.splice(i, 1);
+    };
+  }
+  function stopAllSound(){
+    var list = voices.slice(); voices = [];
+    list.forEach(function(src){ try{ src.stop(); }catch(e){} });
+  }
+  function applyVolume(){
+    if(AC && master) master.gain.setTargetAtTime(muted ? 0 : volume * 0.9, AC.currentTime, 0.02);
+    $("soundBtn").classList.toggle("muted", muted);
+    $("soundBtn").setAttribute("aria-pressed", muted ? "true" : "false");
+    $("soundBtn").setAttribute("aria-label", muted ? "打开声音" : "关闭声音");
+    $("soundLabel").textContent = muted ? "已静音" : "声音开";
+  }
+  function soundOff(){ return muted || volume === 0; }
+  $("soundBtn").addEventListener("click", function(){
+    muted = !muted;
+    if(!muted && volume === 0){ volume = 0.8; $("volume").value = 80; }
+    applyVolume();
+    if(!muted){ audio(); tone(72, null, 0.7, 0.25); }
+  });
+  $("volume").addEventListener("input", function(){
+    volume = (+this.value) / 100;
+    if(volume > 0 && muted) muted = false;
+    applyVolume();
+  });
+  applyVolume();
+
   function midiFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
   function tone(midi, when, dur, vol){
     var ctx = audio(), t = when || ctx.currentTime;
@@ -260,6 +450,7 @@
       o.frequency.value = f * p[0];
       var og = ctx.createGain(); og.gain.value = p[1];
       o.connect(og); og.connect(g);
+      track(o);
       o.start(t); o.stop(t + dur + 0.05);
     });
   }
@@ -271,14 +462,14 @@
     o.frequency.exponentialRampToValueAtTime(52, t + 0.14);
     g.gain.setValueAtTime(accent ? 0.85 : 0.6, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+    o.connect(g); g.connect(master); track(o); o.start(t); o.stop(t + 0.3);
     var nb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
     var d = nb.getChannelData(0);
     for(var i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
     var ns = ctx.createBufferSource(); ns.buffer = nb;
     var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
     var ng = ctx.createGain(); ng.gain.value = 0.16;
-    ns.connect(hp); hp.connect(ng); ng.connect(master); ns.start(t);
+    ns.connect(hp); hp.connect(ng); ng.connect(master); track(ns); ns.start(t);
   }
   function click(when, accent){
     var ctx = audio(), t = when || ctx.currentTime;
@@ -286,22 +477,37 @@
     o.type = "sine"; o.frequency.value = accent ? 1560 : 1040;
     g.gain.setValueAtTime(accent ? 0.28 : 0.16, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
+    o.connect(g); g.connect(master); track(o); o.start(t); o.stop(t + 0.1);
   }
   function jingle(good){
     var ctx = audio(), t = ctx.currentTime;
-    if(good){ [72,76,79,84].forEach(function(m,i){ tone(m, t + i*0.09, 0.9, 0.32); }); }
-    else { tone(55, t, 0.5, 0.3); tone(54, t + 0.16, 0.7, 0.3); }
+    if(good){ [72,76,79,84].forEach(function(m,i){ tone(m, t + i*0.09, 0.9, 0.3); }); }
+    else { tone(55, t, 0.5, 0.28); tone(54, t + 0.16, 0.7, 0.28); }
   }
 
+  /* ============ 统一计时器：停一轮 = 取消全部待办 + 停全部声音 ============ */
+  var timers = [], generation = 0;
+  function later(fn, ms){
+    var gen = generation;
+    var id = setTimeout(function(){
+      timers = timers.filter(function(x){ return x !== id; });
+      if(gen === generation) fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+  function haltActivity(){
+    generation++;
+    timers.forEach(clearTimeout); timers = [];
+    stopAllSound();
+  }
+
+  /* ============ 计分 ============ */
   var score = 0, streak = 0, best = 0;
-  var uiScore = document.getElementById("uiScore"),
-      uiStreak = document.getElementById("uiStreak"),
-      uiBest = document.getElementById("uiBest");
   function renderScore(){
-    uiScore.textContent = score;
-    uiStreak.innerHTML = streak + " <small>连</small>";
-    uiBest.innerHTML = best + " <small>连</small>";
+    $("uiScore").textContent = score;
+    $("uiStreak").innerHTML = streak + " <small>连</small>";
+    $("uiBest").innerHTML = best + " <small>连</small>";
   }
   function award(base){
     streak++; if(streak > best) best = streak;
@@ -310,10 +516,20 @@
     return pts;
   }
   function breakStreak(){ streak = 0; renderScore(); }
-  function $(id){ return document.getElementById(id); }
+  $("resetScore").addEventListener("click", function(){
+    score = 0; streak = 0; best = 0; renderScore();
+    $("toolbarMsg").textContent = "分数已清零，三个游戏的等级和进度不受影响。";
+    setTimeout(function(){ $("toolbarMsg").textContent = ""; }, 3500);
+  });
+  renderScore();
+
+  /* ============ 通用 UI ============ */
   function setFeedback(el, text, kind){
     el.textContent = text;
     el.className = "feedback" + (kind ? " " + kind : "");
+  }
+  function setPrompt(el, main, sub){
+    el.innerHTML = main + (sub ? "<span class='sub'>" + sub + "</span>" : "");
   }
   function renderDots(el, total, done, current){
     el.innerHTML = "";
@@ -323,43 +539,38 @@
       el.appendChild(d);
     }
   }
+  function setPhase(el, text, kind){
+    el.textContent = text;
+    el.className = "phase" + (kind ? " " + kind : "");
+  }
   var PRAISE = ["耳朵真准！","就是这个音！","听得太准了！","完美！","好耳朵！"];
   function praise(){ return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
 
-  var tabs = document.querySelectorAll(".tab");
-  tabs.forEach(function(tab){
-    tab.addEventListener("click", function(){
-      audio();
-      tabs.forEach(function(t){ t.setAttribute("aria-selected","false"); });
-      tab.setAttribute("aria-selected","true");
-      ["pitch","rhythm","memory"].forEach(function(g){
-        $("stage-"+g).classList.toggle("hidden", g !== tab.dataset.game);
-      });
-    });
-  });
-
-  /* ---------- 游戏一：听音定位 ---------- */
+  /* ============ 游戏一：听音定位 ============ */
   var SOL = {0:"do",2:"re",4:"mi",5:"fa",7:"sol",9:"la",11:"si"};
   var SOLCOLOR = {0:"var(--do)",2:"var(--re)",4:"var(--mi)",5:"var(--fa)",7:"var(--sol)",9:"var(--la)",11:"var(--si)"};
   var NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
   function noteName(m){ return NAMES[m % 12] + (Math.floor(m/12) - 1); }
+  function solName(m){ return m === 72 ? "do′" : (SOL[m % 12] || ""); }
 
-  var pitch = { level:1, correctInLevel:0, target:null, tries:0, playing:false, accepting:false, lastTarget:null };
   var PITCH_LEVELS = [
-    {label:"第 1 级 · 白键 do–si", pool:[60,62,64,65,67,69,71]},
-    {label:"第 2 级 · 加上高音 do", pool:[60,62,64,65,67,69,71,72]},
-    {label:"第 3 级 · 混入黑键", pool:[60,61,62,63,64,65,66,67,68,69,70,71,72]},
-    {label:"第 4 级 · 宽音域挑战", pool:[60,61,62,63,64,65,66,67,68,69,70,71,72]}
+    {label:"第 1 级 · do–sol 白键", pool:[60,62,64,65,67], autoRef:true},
+    {label:"第 2 级 · do–do′ 白键", pool:[60,62,64,65,67,69,71,72], autoRef:true},
+    {label:"第 3 级 · 加入黑键", pool:[60,61,62,63,64,65,66,67,68,69,70,71,72], autoRef:true},
+    {label:"第 4 级 · 不自动给参考音", pool:[60,61,62,63,64,65,66,67,68,69,70,71,72], autoRef:false}
   ];
+  var pitch = { level:1, progress:0, target:null, tries:0, phase:"idle",
+                lastTarget:null, wrongKeys:{}, pendingLevelUp:false, started:false };
+  function pitchCfg(){ return PITCH_LEVELS[pitch.level - 1]; }
+
   var pianoEl = $("piano"), keyEls = {};
-  function buildPiano(){
-    pianoEl.innerHTML = ""; keyEls = {};
+  (function buildPiano(){
     [60,62,64,65,67,69,71,72].forEach(function(m){
       var b = document.createElement("button");
       b.className = "wkey"; b.type = "button";
-      b.setAttribute("aria-label", "琴键 " + noteName(m) + " " + (SOL[m%12]||""));
+      b.setAttribute("aria-label", "琴键 " + noteName(m) + " " + solName(m));
       b.innerHTML = '<span class="bar" style="background:' + SOLCOLOR[m%12] + '"></span>' +
-                    '<span class="sol">' + (m===72 ? "do′" : SOL[m%12]) + '</span>' +
+                    '<span class="sol">' + solName(m) + '</span>' +
                     '<span class="nm">' + noteName(m) + '</span>';
       b.addEventListener("click", function(){ pitchAnswer(m, b); });
       pianoEl.appendChild(b); keyEls[m] = b;
@@ -371,177 +582,300 @@
       b.className = "bkey"; b.type = "button";
       b.textContent = NAMES[m%12];
       b.setAttribute("aria-label", "琴键 " + noteName(m));
-      b.style.left = "calc(" + ((idx+1)/8*100) + "% - 4.25%)";
+      b.style.left = "calc(" + ((idx+1)/8*100) + "% - 3.9%)";
       b.addEventListener("click", function(){ pitchAnswer(m, b); });
       pianoEl.appendChild(b); keyEls[m] = b;
     });
+  })();
+
+  function pitchRender(){
+    $("pitchLevel").textContent = pitchCfg().label;
+    $("pitchProgressLabel").textContent = "本级答对 " + pitch.progress + "/5";
+    renderDots($("pitchDots"), 5, pitch.progress,
+               (pitch.phase === "answering" || pitch.phase === "listening") ? pitch.progress : -1);
+    var phaseText = {idle:"待机", listening:"聆听中", answering:"轮到你答", done:"本题完成"}[pitch.phase];
+    setPhase($("pitchPhase"), phaseText,
+             pitch.phase === "listening" ? "listen" : pitch.phase === "answering" ? "act" : pitch.phase === "done" ? "done" : "");
+    var primary = $("pitchPrimary");
+    if(pitch.phase === "idle"){ primary.textContent = pitch.started ? "继续听音" : "开始听音"; primary.disabled = false; }
+    else if(pitch.phase === "listening"){ primary.textContent = "聆听中…"; primary.disabled = true; }
+    else if(pitch.phase === "answering"){ primary.textContent = "点琴键作答"; primary.disabled = true; }
+    else { primary.textContent = pitch.pendingLevelUp ? "进入第 " + pitch.level + " 级 →" : "下一题 →"; primary.disabled = false; }
+    $("pitchReplay").disabled = pitch.phase !== "answering";
+    $("pitchRef").disabled = pitch.phase !== "answering";
+    $("pitchStop").disabled = pitch.phase === "idle";
+    /* 琴键可用状态：待机自由弹；答题时只有本级音池可点，点错过的键锁定 */
+    var pool = pitchCfg().pool;
+    Object.keys(keyEls).forEach(function(ms){
+      var m = +ms, el = keyEls[m];
+      if(pitch.phase === "idle"){ el.disabled = false; el.classList.remove("locked"); }
+      else if(pitch.phase === "answering"){
+        var inPool = pool.indexOf(m) >= 0;
+        el.disabled = !inPool || !!pitch.wrongKeys[m];
+        el.classList.toggle("locked", !inPool);
+      } else {
+        el.disabled = true;
+        el.classList.toggle("locked", pitch.phase === "listening" && pool.indexOf(m) < 0);
+      }
+    });
   }
-  buildPiano();
-  function pitchLevelCfg(){ return PITCH_LEVELS[Math.min(pitch.level, PITCH_LEVELS.length) - 1]; }
-  function pitchRenderLevel(){
-    $("pitchLevel").textContent = pitchLevelCfg().label;
-    renderDots($("pitchDots"), 5, pitch.correctInLevel, pitch.playing ? pitch.correctInLevel : -1);
+  function pitchGuardSound(){
+    if(!soundOff()) return false;
+    setFeedback($("pitchFeedback"), "声音关着呢——听音定位靠耳朵，先点顶部「已静音」打开声音。", "warn");
+    var btn = $("soundBtn");
+    btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+    return true;
   }
-  function pitchPlayTarget(withRef){
-    var ctx = audio(), t = ctx.currentTime + 0.05;
-    if(withRef){ tone(60, t, 1.1, 0.42); tone(pitch.target, t + 0.85, 1.6, 0.5); }
-    else tone(pitch.target, t, 1.6, 0.5);
+  function pitchPlaySequence(withRef){
+    haltActivity();
+    pitch.phase = "listening";
+    setPrompt($("pitchPrompt"), withRef ? "先听参考音 do，再听神秘音…" : "听神秘音…", "听完琴键会自动解锁");
+    pitchRender();
+    var ctx = audio(), t = ctx.currentTime + 0.15;
+    var targetAt = t;
+    if(withRef){ tone(60, t, 1.1, 0.42); targetAt = t + 0.9; }
+    tone(pitch.target, targetAt, 1.7, 0.5);
+    later(function(){
+      pitch.phase = "answering";
+      setPrompt($("pitchPrompt"), "神秘音是哪个？",
+                "还剩 " + (3 - pitch.tries) + " 次机会 · 没听清可以点「只听神秘音」");
+      pitchRender();
+    }, (targetAt - ctx.currentTime) * 1000 + 120);
   }
   function pitchNext(){
-    var cfg = pitchLevelCfg(), m;
+    if(pitchGuardSound()) return;
+    var cfg = pitchCfg(), m;
     do { m = cfg.pool[Math.floor(Math.random()*cfg.pool.length)]; }
     while(m === pitch.lastTarget && cfg.pool.length > 1);
     pitch.target = m; pitch.lastTarget = m; pitch.tries = 0;
-    pitch.playing = true; pitch.accepting = true;
-    Object.keys(keyEls).forEach(function(k){ keyEls[k].classList.remove("hit","wrong","reveal"); });
-    $("pitchPrompt").innerHTML = "神秘音是哪个？<span class='sub'>先听 do，再听神秘音，然后点琴键</span>";
+    pitch.wrongKeys = {}; pitch.pendingLevelUp = false; pitch.started = true;
+    Object.keys(keyEls).forEach(function(k){ keyEls[k].classList.remove("hit","wrong","reveal","shake"); });
     setFeedback($("pitchFeedback"), "", "");
-    pitchRenderLevel();
-    pitchPlayTarget(true);
+    pitchPlaySequence(cfg.autoRef);
   }
   function pitchAnswer(m, el){
-    audio();
-    if(!pitch.playing || !pitch.accepting){
-      tone(m, null, 1.2, 0.45);
+    if(pitch.phase === "idle"){
+      audio(); tone(m, null, 1.2, 0.45);
       el.classList.add("hit");
-      setTimeout(function(){ el.classList.remove("hit"); }, 350);
+      later(function(){ el.classList.remove("hit"); }, 350);
       return;
     }
-    tone(m, null, 1.2, 0.45);
+    if(pitch.phase !== "answering") return;
+    audio(); tone(m, null, 1.2, 0.45);
     if(m === pitch.target){
-      pitch.accepting = false;
+      pitch.phase = "done";
       el.classList.add("hit");
-      var pts = award(pitch.tries === 0 ? 100 : 50);
-      pitch.correctInLevel++;
-      var sol = SOL[m % 12];
-      setFeedback($("pitchFeedback"),
-        praise() + " 这是 " + noteName(m) + (sol ? "（" + sol + "）" : "") + "，+" + pts + " 分", "good");
-      if(pitch.correctInLevel >= 5){
-        pitch.correctInLevel = 0;
+      var base = [100, 60, 30][pitch.tries];
+      var pts = award(base);
+      pitch.progress++;
+      var sol = solName(m);
+      var msg = praise() + " 这是 " + noteName(m) + (sol ? "（" + sol + "）" : "") + "，+" + pts + " 分。";
+      if(pitch.progress >= 5){
+        pitch.progress = 0;
         if(pitch.level < PITCH_LEVELS.length){
-          pitch.level++;
-          $("pitchPrompt").textContent = "🎉 升级！难度提高了";
+          pitch.level++; pitch.pendingLevelUp = true;
+          msg += " 本级 5 题全对，升级！";
           jingle(true);
         } else {
-          $("pitchPrompt").textContent = "🏆 最高级也难不倒你，继续刷分！";
+          msg += " 最高级也难不倒你，继续刷分！";
           jingle(true);
         }
-      } else {
-        $("pitchPrompt").textContent = "答对了，下一题马上来…";
       }
-      pitchRenderLevel();
-      setTimeout(pitchNext, 1500);
+      setPrompt($("pitchPrompt"), "答对了", "看完反馈，点「下一题」继续");
+      setFeedback($("pitchFeedback"), msg, "good");
+      pitchRender();
     } else {
       pitch.tries++;
-      el.classList.add("wrong");
-      setTimeout(function(){ el.classList.remove("wrong"); }, 600);
-      var dir = m < pitch.target ? "神秘音比这个更高 ↑" : "神秘音比这个更低 ↓";
+      pitch.wrongKeys[m] = true;
+      el.classList.add("wrong", "shake");
+      later(function(){ el.classList.remove("shake"); }, 400);
       if(pitch.tries >= 3){
-        pitch.accepting = false;
+        pitch.phase = "done";
         breakStreak();
         var tEl = keyEls[pitch.target];
         if(tEl) tEl.classList.add("reveal");
-        var tsol = SOL[pitch.target % 12];
+        var tsol = solName(pitch.target);
+        setPrompt($("pitchPrompt"), "这题公布答案", "金框的键就是神秘音，听它再唱一遍");
         setFeedback($("pitchFeedback"),
-          "答案是 " + noteName(pitch.target) + (tsol ? "（" + tsol + "）" : "") + "，金框那个键。听它再唱一遍，下一题加油！", "bad");
-        tone(pitch.target, audio().currentTime + 0.35, 1.6, 0.5);
-        pitchRenderLevel();
-        setTimeout(pitchNext, 2400);
+          "答案是 " + noteName(pitch.target) + (tsol ? "（" + tsol + "）" : "") +
+          "。连对清零，本级进度保留，下一题加油！", "bad");
+        tone(pitch.target, audio().currentTime + 0.45, 1.7, 0.5);
+        pitchRender();
       } else {
-        setFeedback($("pitchFeedback"), "不对哦，" + dir + "（还剩 " + (3 - pitch.tries) + " 次机会）", "bad");
+        var dir = m < pitch.target ? "神秘音比这个更高 ↑" : "神秘音比这个更低 ↓";
+        setPrompt($("pitchPrompt"), "神秘音是哪个？",
+                  "还剩 " + (3 - pitch.tries) + " 次机会 · 点错的键已锁定");
+        setFeedback($("pitchFeedback"), "不对哦，" + dir + "。", "bad");
+        pitchRender();
       }
     }
   }
-  $("pitchStart").addEventListener("click", function(){
-    audio();
-    this.textContent = "↻ 重新开始";
-    $("pitchReplay").classList.remove("hidden");
-    $("pitchRef").classList.remove("hidden");
-    pitch.level = 1; pitch.correctInLevel = 0; pitch.lastTarget = null;
-    pitchNext();
-  });
-  $("pitchReplay").addEventListener("click", function(){ if(pitch.playing) pitchPlayTarget(false); });
-  $("pitchRef").addEventListener("click", function(){ if(pitch.playing) pitchPlayTarget(true); });
-  pitchRenderLevel();
-
-  /* ---------- 游戏二：节奏跟打 ---------- */
-  var rhythm = { level:1, correctInLevel:0, pattern:[], bpm:88, phase:"idle", startAt:0, hits:[], timers:[] };
-  var RHYTHM_LEVELS = [
-    {label:"第 1 级 · 4 拍", beats:4, density:0.65, bpm:88},
-    {label:"第 2 级 · 6 拍", beats:6, density:0.6, bpm:96},
-    {label:"第 3 级 · 8 拍", beats:8, density:0.55, bpm:104},
-    {label:"第 4 级 · 8 拍加速", beats:8, density:0.5, bpm:120}
-  ];
-  function rhythmCfg(){ return RHYTHM_LEVELS[Math.min(rhythm.level, RHYTHM_LEVELS.length) - 1]; }
-  function rhythmRenderLevel(){
-    $("rhythmLevel").textContent = rhythmCfg().label + " · " + rhythmCfg().bpm + " BPM";
-    renderDots($("rhythmDots"), 4, rhythm.correctInLevel, rhythm.phase !== "idle" ? rhythm.correctInLevel : -1);
+  function pitchStop(silent){
+    haltActivity();
+    pitch.phase = "idle"; pitch.target = null; pitch.pendingLevelUp = false;
+    Object.keys(keyEls).forEach(function(k){ keyEls[k].classList.remove("hit","wrong","reveal","shake"); });
+    if(!silent){
+      setPrompt($("pitchPrompt"), "已停止", "等级和进度保留，点「继续听音」出新题；琴键可自由弹");
+      setFeedback($("pitchFeedback"), "", "");
+    }
+    pitchRender();
   }
-  function clearTimers(){ rhythm.timers.forEach(clearTimeout); rhythm.timers = []; }
-  function later(fn, ms){ rhythm.timers.push(setTimeout(fn, ms)); }
-  function buildBeatRow(showPattern){
+  $("pitchPrimary").addEventListener("click", function(){
+    if(pitch.phase === "idle" || pitch.phase === "done") pitchNext();
+  });
+  $("pitchReplay").addEventListener("click", function(){
+    if(pitch.phase === "answering" && !pitchGuardSound()) pitchPlaySequence(false);
+  });
+  $("pitchRef").addEventListener("click", function(){
+    if(pitch.phase === "answering" && !pitchGuardSound()) pitchPlaySequence(true);
+  });
+  $("pitchStop").addEventListener("click", function(){ pitchStop(false); });
+  $("pitchReset").addEventListener("click", function(){
+    pitch.level = 1; pitch.progress = 0; pitch.lastTarget = null; pitch.started = false;
+    pitchStop(true);
+    setPrompt($("pitchPrompt"), "已重置到第 1 级", "点「开始听音」重新练");
+    setFeedback($("pitchFeedback"), "", "");
+    pitchRender();
+  });
+  pitchRender();
+
+  /* ============ 游戏二：节奏跟打 ============ */
+  var RHYTHM_LEVELS = [
+    {label:"第 1 级 · 4 拍", beats:4, bpm:88},
+    {label:"第 2 级 · 6 拍", beats:6, bpm:96},
+    {label:"第 3 级 · 8 拍", beats:8, bpm:104},
+    {label:"第 4 级 · 8 拍加速", beats:8, bpm:120}
+  ];
+  var rhythm = { level:1, progress:0, pattern:[], bpm:88, phase:"idle",
+                 startAt:0, hits:[], lastPass:false, pendingLevelUp:false, started:false };
+  function rhythmCfg(){ return RHYTHM_LEVELS[rhythm.level - 1]; }
+
+  function rhythmRender(){
+    $("rhythmLevel").textContent = rhythmCfg().label + " · " + rhythmCfg().bpm + " BPM";
+    $("rhythmProgressLabel").textContent = "本级过关 " + rhythm.progress + "/4";
+    renderDots($("rhythmDots"), 4, rhythm.progress,
+               (rhythm.phase !== "idle" && rhythm.phase !== "done") ? rhythm.progress : -1);
+    var phaseText = {idle:"待机", listening:"① 聆听中", ready:"② 准备敲打", countin:"预备拍",
+                     playing:"③ 敲打中", done:"本段完成"}[rhythm.phase];
+    setPhase($("rhythmPhase"), phaseText,
+             rhythm.phase === "listening" ? "listen" :
+             (rhythm.phase === "playing" || rhythm.phase === "ready" || rhythm.phase === "countin") ? "act" :
+             rhythm.phase === "done" ? "done" : "");
+    var primary = $("rhythmPrimary");
+    if(rhythm.phase === "idle"){ primary.textContent = rhythm.started ? "继续" : "开始"; primary.disabled = false; }
+    else if(rhythm.phase === "listening"){ primary.textContent = "聆听中…"; primary.disabled = true; }
+    else if(rhythm.phase === "ready"){ primary.textContent = "开始敲打（4 拍预备）"; primary.disabled = false; }
+    else if(rhythm.phase === "countin"){ primary.textContent = "预备拍…"; primary.disabled = true; }
+    else if(rhythm.phase === "playing"){ primary.textContent = "敲打中…"; primary.disabled = true; }
+    else {
+      primary.textContent = rhythm.pendingLevelUp ? "进入第 " + rhythm.level + " 级 →" :
+                            rhythm.lastPass ? "下一段 →" : "再听一遍重试";
+      primary.disabled = false;
+    }
+    $("rhythmReplay").disabled = !(rhythm.phase === "listening" || rhythm.phase === "ready" ||
+                                   rhythm.phase === "countin" || rhythm.phase === "playing");
+    $("rhythmStop").disabled = rhythm.phase === "idle";
+    var pad = $("drumPad");
+    if(rhythm.phase !== "playing"){
+      pad.disabled = true;
+      $("padHint").textContent = rhythm.phase === "countin" ? "预备拍数完就能敲" :
+                                 rhythm.phase === "listening" ? "先听，别敲" : "开始敲打后才能敲";
+    }
+  }
+  function buildBeatRow(mode){
     var row = $("beatRow"); row.innerHTML = "";
     rhythm.pattern.forEach(function(on, i){
       var d = document.createElement("div");
-      d.className = "beat" + (i % 4 === 0 ? " accent" : "") + (showPattern && !on ? " rest" : "");
-      d.textContent = showPattern ? (on ? "●" : "·") : (i + 1);
+      d.className = "beat" + (i % 4 === 0 ? " accent" : "");
+      if(mode === "pattern"){
+        d.classList.add(on ? "on-beat" : "rest");
+        d.innerHTML = (on ? "●" : "·") + "<small>第" + (i+1) + "拍</small>";
+      } else {
+        d.innerHTML = (i+1) + "<small>拍</small>";
+      }
       row.appendChild(d);
     });
   }
-  function flashBeat(i, cls){
+  function flashBeat(i){
     var cells = $("beatRow").children;
     if(!cells[i]) return;
-    cells[i].classList.add(cls);
-    setTimeout(function(){ cells[i].classList.remove(cls); }, 260);
+    cells[i].classList.add("playing");
+    later(function(){ if(cells[i]) cells[i].classList.remove("playing"); }, 260);
   }
   function newPattern(){
-    var cfg = rhythmCfg(), p = [];
-    for(var i=0;i<cfg.beats;i++) p.push(Math.random() < cfg.density);
-    p[0] = true;
-    if(p.filter(Boolean).length < 2) p[cfg.beats-1] = true;
+    var cfg = rhythmCfg(), p = [], tries = 0;
+    var minHits = Math.ceil(cfg.beats * 0.45), maxHits = Math.ceil(cfg.beats * 0.8);
+    do {
+      p = [];
+      for(var i=0;i<cfg.beats;i++) p.push(Math.random() < 0.62);
+      p[0] = true;
+      var hits = p.filter(Boolean).length;
+      var restRun = 0, maxRest = 0;
+      p.forEach(function(on){ restRun = on ? 0 : restRun + 1; if(restRun > maxRest) maxRest = restRun; });
+      tries++;
+    } while((hits < minHits || hits > maxHits || maxRest > 2) && tries < 60);
     rhythm.pattern = p; rhythm.bpm = cfg.bpm;
   }
-  function rhythmListen(done){
-    clearTimers();
-    rhythm.phase = "listening";
-    $("drumPad").disabled = true;
-    buildBeatRow(true);
-    $("rhythmPrompt").innerHTML = "👂 先听一遍<span class='sub'>亮起 ● 的拍子要敲，· 是空拍</span>";
+  function rhythmListen(){
+    haltActivity();
+    rhythm.phase = "listening"; rhythm.hits = [];
+    $("countDisplay").textContent = "";
+    buildBeatRow("pattern");
+    setPrompt($("rhythmPrompt"), "① 先听一遍", "亮起 ● 的拍子要敲，· 是空拍；跟着点头数拍子");
     setFeedback($("rhythmFeedback"), "", "");
-    var ctx = audio(), spb = 60 / rhythm.bpm, t0 = ctx.currentTime + 0.25;
+    rhythmRender();
+    var ctx = audio(), spb = 60 / rhythm.bpm, t0 = ctx.currentTime + 0.3;
     rhythm.pattern.forEach(function(on, i){
       click(t0 + i*spb, i % 4 === 0);
       if(on) drum(t0 + i*spb, i % 4 === 0);
-      later(function(){ flashBeat(i, "playing"); }, (t0 + i*spb - ctx.currentTime) * 1000);
+      later(function(){ flashBeat(i); }, (t0 + i*spb - ctx.currentTime) * 1000);
     });
-    later(done, (rhythm.pattern.length * spb + 0.5) * 1000);
+    later(function(){
+      rhythm.phase = "ready";
+      setPrompt($("rhythmPrompt"), "② 听清了吗？", "点「开始敲打」进入 4 拍预备；没听清就点「再听一遍」");
+      rhythmRender();
+    }, (rhythm.pattern.length * spb + 0.55) * 1000);
   }
-  function rhythmPlay(){
-    rhythm.phase = "countin";
-    rhythm.hits = [];
-    buildBeatRow(false);
-    $("rhythmPrompt").innerHTML = "🥁 准备——预备拍之后敲回来<span class='sub'>跟着节拍器，空拍不要敲</span>";
+  function rhythmCountIn(){
+    haltActivity();
+    rhythm.phase = "countin"; rhythm.hits = [];
+    buildBeatRow("numbers");
+    setPrompt($("rhythmPrompt"), "预备拍…", "数到 1 的下一拍，就是第 1 拍");
+    setFeedback($("rhythmFeedback"), "", "");
+    rhythmRender();
     var ctx = audio(), spb = 60 / rhythm.bpm;
+    var tol = Math.min(spb * 0.4, 0.3);
     var countT = ctx.currentTime + 0.3;
-    for(var c=0;c<4;c++) click(countT + c*spb, c === 0);
+    for(var c=0;c<4;c++){
+      click(countT + c*spb, c === 0);
+      (function(n, at){
+        later(function(){
+          var cd = $("countDisplay");
+          cd.textContent = n;
+          cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
+        }, (at - ctx.currentTime) * 1000);
+      })(4 - c, countT + c*spb);
+    }
     var startAt = countT + 4*spb;
     rhythm.startAt = startAt;
     rhythm.pattern.forEach(function(on, i){
       click(startAt + i*spb, i % 4 === 0);
-      later(function(){ flashBeat(i, "playing"); }, (startAt + i*spb - ctx.currentTime) * 1000);
+      later(function(){ flashBeat(i); }, (startAt + i*spb - ctx.currentTime) * 1000);
     });
     later(function(){
       rhythm.phase = "playing";
+      $("countDisplay").textContent = "";
+      setPrompt($("rhythmPrompt"), "③ 敲！", "空拍不要敲");
+      rhythmRender();
       $("drumPad").disabled = false;
-      $("rhythmPrompt").textContent = "🥁 敲！";
-    }, (startAt - ctx.currentTime) * 1000 - 120);
-    later(rhythmJudge, (startAt + rhythm.pattern.length*spb + 0.45 - ctx.currentTime) * 1000);
+      $("padHint").textContent = "也可以按空格键";
+    }, (startAt - tol - ctx.currentTime) * 1000);
+    later(rhythmJudge, (startAt + (rhythm.pattern.length - 1)*spb + tol + 0.2 - ctx.currentTime) * 1000);
   }
   function rhythmJudge(){
-    rhythm.phase = "judging";
-    $("drumPad").disabled = true;
-    var spb = 60 / rhythm.bpm, tol = spb * 0.42;
-    var used = rhythm.hits.slice(), ok = 0, need = 0, extra = 0;
+    rhythm.phase = "done";
+    var spb = 60 / rhythm.bpm, tol = Math.min(spb * 0.4, 0.3);
+    var used = rhythm.hits.slice(), ok = 0, need = 0, extra = 0, errSum = 0;
     var cells = $("beatRow").children;
     rhythm.pattern.forEach(function(on, i){
       var bt = rhythm.startAt + i*spb;
@@ -551,83 +885,114 @@
         if(e < bestErr){ bestErr = e; idx = j; }
       });
       var matched = idx >= 0 && bestErr <= tol;
+      var signedErr = matched ? used[idx] - bt : 0;
       if(matched) used.splice(idx, 1);
       if(on){
         need++;
-        if(matched){ ok++; cells[i].className = "beat userhit"; cells[i].textContent = "✓"; }
-        else { cells[i].className = "beat usermiss"; cells[i].textContent = "✗"; }
+        if(matched){
+          ok++; errSum += signedErr;
+          cells[i].className = "beat userhit";
+          cells[i].innerHTML = "✓<small>第" + (i+1) + "拍</small>";
+        } else {
+          cells[i].className = "beat usermiss";
+          cells[i].innerHTML = "✗<small>漏敲</small>";
+        }
       } else if(matched){
         extra++;
-        cells[i].className = "beat usermiss"; cells[i].textContent = "✗";
+        cells[i].className = "beat usermiss";
+        cells[i].innerHTML = "✗<small>空拍多敲</small>";
       } else {
-        cells[i].className = "beat rest"; cells[i].textContent = "·";
+        cells[i].className = "beat rest";
+        cells[i].innerHTML = "·<small>空拍</small>";
       }
     });
     extra += used.length;
     var perfect = (ok === need && extra === 0);
-    var good = !perfect && ok >= Math.ceil(need * 0.75) && extra <= 1;
-    if(perfect || good){
+    var pass = perfect || (ok >= Math.ceil(need * 0.75) && extra <= 1);
+    rhythm.lastPass = pass; rhythm.pendingLevelUp = false;
+    var detail = "敲中 " + ok + "/" + need + " 拍" + (extra ? "，多敲 " + extra + " 下" : "");
+    if(ok > 0){
+      var avgMs = Math.round(errSum / ok * 1000);
+      if(Math.abs(avgMs) >= 40) detail += "，平均" + (avgMs < 0 ? "偏早 " + (-avgMs) : "偏晚 " + avgMs) + " 毫秒";
+      else detail += "，时机很准";
+    }
+    if(pass){
       var pts = award(perfect ? 150 : 80);
-      rhythm.correctInLevel++;
-      setFeedback($("rhythmFeedback"),
-        (perfect ? "🎯 一拍不差，完美！" : "👍 节奏基本踩稳了！") + " +" + pts + " 分", "good");
-      if(rhythm.correctInLevel >= 4){
-        rhythm.correctInLevel = 0;
+      rhythm.progress++;
+      var msg = (perfect ? "一拍不差，完美！" : "节奏基本踩稳了！") + detail + "，+" + pts + " 分。";
+      if(rhythm.progress >= 4){
+        rhythm.progress = 0;
         if(rhythm.level < RHYTHM_LEVELS.length){
-          rhythm.level++;
-          $("rhythmPrompt").textContent = "🎉 升级！拍子变长了";
-          jingle(true);
-        } else $("rhythmPrompt").textContent = "🏆 最高级节奏大师，继续刷分！";
-      } else $("rhythmPrompt").textContent = "过关！下一段节奏来了…";
-      rhythmRenderLevel();
-      later(function(){ newPattern(); rhythmListen(rhythmPlay); }, 2200);
+          rhythm.level++; rhythm.pendingLevelUp = true;
+          msg += " 本级 4 段全过，升级！";
+        } else msg += " 最高级节奏大师，继续刷分！";
+        jingle(true);
+      }
+      setPrompt($("rhythmPrompt"), "过关", "看完结果，点按钮继续");
+      setFeedback($("rhythmFeedback"), msg, "good");
     } else {
       breakStreak();
       jingle(false);
-      var why = ok < need ? "漏敲了 " + (need - ok) + " 拍" : "空拍多敲了";
-      if(extra > 0 && ok < need) why += "，还多敲了 " + extra + " 下";
-      setFeedback($("rhythmFeedback"), "差一点：" + why + "。再听一遍，跟着点头数拍子。", "bad");
-      $("rhythmPrompt").textContent = "没过关，同一段再来一次";
-      rhythmRenderLevel();
-      later(function(){ rhythmListen(rhythmPlay); }, 2600);
+      setPrompt($("rhythmPrompt"), "没过关", "同一段节奏，再听一遍重试");
+      setFeedback($("rhythmFeedback"),
+        "差一点：" + detail + "。过关要敲中至少 " + Math.ceil(need * 0.75) +
+        "/" + need + " 拍且多敲不超过 1 下。连对清零，进度保留。", "bad");
     }
+    rhythmRender();
   }
   function drumHit(){
+    if(rhythm.phase !== "playing") return;
     audio();
+    drum(null, false);
+    rhythm.hits.push(AC.currentTime);
     var pad = $("drumPad");
     pad.classList.add("pressed");
-    setTimeout(function(){ pad.classList.remove("pressed"); }, 110);
-    if(rhythm.phase === "playing"){
-      drum(null, false);
-      rhythm.hits.push(audio().currentTime);
-    }
+    later(function(){ pad.classList.remove("pressed"); }, 110);
   }
   $("drumPad").addEventListener("pointerdown", function(e){ e.preventDefault(); drumHit(); });
   document.addEventListener("keydown", function(e){
-    if(e.code === "Space" && !$("stage-rhythm").classList.contains("hidden")){
+    if(e.code === "Space" && !e.repeat && !$("stage-rhythm").classList.contains("hidden")){
       e.preventDefault();
-      if(!$("drumPad").disabled) drumHit();
+      drumHit();
     }
   });
-  $("rhythmStart").addEventListener("click", function(){
-    audio();
-    this.textContent = "↻ 重新开始";
-    $("rhythmReplay").classList.remove("hidden");
-    rhythm.level = 1; rhythm.correctInLevel = 0;
-    rhythmRenderLevel();
-    newPattern();
-    rhythmListen(rhythmPlay);
+  function rhythmStop(silent){
+    haltActivity();
+    rhythm.phase = "idle"; rhythm.hits = []; rhythm.pendingLevelUp = false;
+    $("countDisplay").textContent = "";
+    rhythm.pattern = [true, false, true, false];
+    buildBeatRow("pattern");
+    if(!silent){
+      setPrompt($("rhythmPrompt"), "已停止", "等级和进度保留，点「继续」听新的一段");
+      setFeedback($("rhythmFeedback"), "", "");
+    }
+    rhythmRender();
+  }
+  $("rhythmPrimary").addEventListener("click", function(){
+    if(rhythm.phase === "idle"){ rhythm.started = true; newPattern(); rhythmListen(); }
+    else if(rhythm.phase === "ready"){ rhythmCountIn(); }
+    else if(rhythm.phase === "done"){
+      if(rhythm.lastPass){ newPattern(); rhythmListen(); }
+      else rhythmListen();
+    }
   });
   $("rhythmReplay").addEventListener("click", function(){
-    if(rhythm.phase === "listening" || rhythm.phase === "countin" || rhythm.phase === "playing"){
-      rhythmListen(rhythmPlay);
-    }
+    if(rhythm.phase === "listening" || rhythm.phase === "ready" ||
+       rhythm.phase === "countin" || rhythm.phase === "playing") rhythmListen();
   });
-  rhythm.pattern = [true,false,true,false];
-  buildBeatRow(true);
-  rhythmRenderLevel();
+  $("rhythmStop").addEventListener("click", function(){ rhythmStop(false); });
+  $("rhythmReset").addEventListener("click", function(){
+    rhythm.level = 1; rhythm.progress = 0; rhythm.started = false;
+    rhythmStop(true);
+    setPrompt($("rhythmPrompt"), "已重置到第 1 级", "点「开始」重新练");
+    setFeedback($("rhythmFeedback"), "", "");
+    rhythmRender();
+  });
+  rhythm.pattern = [true, false, true, false];
+  buildBeatRow("pattern");
+  rhythmRender();
 
-  /* ---------- 游戏三：旋律记忆 ---------- */
+  /* ============ 游戏三：旋律记忆 ============ */
   var MEM_NOTES = [
     {m:60, sol:"do", color:"#ff5a5a"},
     {m:62, sol:"re", color:"#ff9f43"},
@@ -638,7 +1003,7 @@
     {m:71, sol:"si", color:"#e06bff"},
     {m:72, sol:"do′", color:"#ff7eb6"}
   ];
-  var memory = { seq: [], pos: 0, phase: "idle", bestLen: 0 };
+  var memory = { seq:[], pos:0, phase:"idle", bestLen:0, replayUsed:false, lastSuccess:false };
   var memPadEls = [];
   (function buildMemoryPads(){
     var box = $("memoryPads");
@@ -655,27 +1020,57 @@
   function memoryRender(){
     $("memoryLevel").textContent = "旋律长度 " + Math.max(3, memory.seq.length) +
       (memory.bestLen ? " · 最长记住 " + memory.bestLen : "");
+    $("memoryProgressLabel").textContent = memory.seq.length ?
+      "已点对 " + memory.pos + "/" + memory.seq.length : "还没开始";
     renderDots($("memoryDots"), memory.seq.length, memory.pos,
                memory.phase === "input" ? memory.pos : -1);
+    var phaseText = {idle:"待机", listening:"聆听中", input:"轮到你点", done:"本轮完成"}[memory.phase];
+    setPhase($("memoryPhase"), phaseText,
+             memory.phase === "listening" ? "listen" : memory.phase === "input" ? "act" :
+             memory.phase === "done" ? "done" : "");
+    var primary = $("memoryPrimary");
+    if(memory.phase === "idle"){ primary.textContent = "开始"; primary.disabled = false; }
+    else if(memory.phase === "listening"){ primary.textContent = "聆听中…"; primary.disabled = true; }
+    else if(memory.phase === "input"){ primary.textContent = "点音块作答"; primary.disabled = true; }
+    else {
+      primary.textContent = memory.lastSuccess ? "加长一个音，继续 →" : "从 3 个音重新挑战";
+      primary.disabled = false;
+    }
+    var replay = $("memoryReplay");
+    if(memory.phase === "listening"){ replay.textContent = "从头再听"; replay.disabled = false; }
+    else if(memory.phase === "input"){
+      replay.textContent = memory.replayUsed ? "本轮已重听过" : "再听一遍（本轮得分减半）";
+      replay.disabled = memory.replayUsed;
+    } else { replay.textContent = "再听一遍（每轮 1 次）"; replay.disabled = true; }
+    $("memoryStop").disabled = memory.phase === "idle";
+    memPadEls.forEach(function(el){
+      el.disabled = !(memory.phase === "idle" || memory.phase === "input");
+    });
   }
   function lightPad(i, dur){
     memPadEls[i].classList.add("lit");
-    setTimeout(function(){ memPadEls[i].classList.remove("lit"); }, dur || 380);
+    later(function(){ memPadEls[i].classList.remove("lit"); }, dur || 380);
+  }
+  function clearPadMarks(){
+    memPadEls.forEach(function(el){ el.classList.remove("lit","reveal","wrongpick","shake"); });
   }
   function memoryPlaySeq(){
+    haltActivity();
+    clearPadMarks();
     memory.phase = "listening"; memory.pos = 0;
-    $("memoryPrompt").innerHTML = "👂 听旋律…<span class='sub'>在心里跟着唱一遍</span>";
+    setPrompt($("memoryPrompt"), "听旋律…", "在心里跟着唱一遍，音块听完才会解锁");
     setFeedback($("memoryFeedback"), "", "");
     memoryRender();
     var ctx = audio(), step = memory.seq.length > 7 ? 0.42 : 0.52;
     var t0 = ctx.currentTime + 0.35;
     memory.seq.forEach(function(nIdx, i){
       tone(MEM_NOTES[nIdx].m, t0 + i*step, 1.0, 0.46);
-      setTimeout(function(){ lightPad(nIdx, step*760); }, (t0 + i*step - ctx.currentTime)*1000);
+      later(function(){ lightPad(nIdx, step*760); }, (t0 + i*step - ctx.currentTime)*1000);
     });
-    setTimeout(function(){
+    later(function(){
       memory.phase = "input";
-      $("memoryPrompt").innerHTML = "🎹 轮到你了<span class='sub'>按同样的顺序点回来（" + memory.seq.length + " 个音）</span>";
+      setPrompt($("memoryPrompt"), "轮到你了",
+                "按同样的顺序点回来，一共 " + memory.seq.length + " 个音");
       memoryRender();
     }, (memory.seq.length*step + 0.55)*1000);
   }
@@ -685,54 +1080,108 @@
     while(memory.seq.length && n === memory.seq[memory.seq.length-1]);
     memory.seq.push(n);
   }
-  function memoryTap(i, el){
-    audio();
-    tone(MEM_NOTES[i].m, null, 1.0, 0.46);
-    lightPad(i, 300);
-    if(memory.phase !== "input") return;
-    if(i === memory.seq[memory.pos]){
-      memory.pos++;
-      memoryRender();
-      if(memory.pos >= memory.seq.length){
-        memory.phase = "done";
-        var len = memory.seq.length;
-        if(len > memory.bestLen) memory.bestLen = len;
-        var pts = award(60 + len * 20);
-        setFeedback($("memoryFeedback"),
-          "🧠 " + len + " 个音全记住了！+" + pts + " 分，旋律再加长一个音…", "good");
-        $("memoryPrompt").textContent = "太棒了，听下一段更长的";
-        memoryRender();
-        setTimeout(function(){ memoryExtend(); memoryPlaySeq(); }, 1700);
-      }
-    } else {
-      memory.phase = "done";
-      breakStreak();
-      el.classList.add("wrong");
-      setTimeout(function(){ el.classList.remove("wrong"); }, 600);
-      jingle(false);
-      var expect = MEM_NOTES[memory.seq[memory.pos]];
-      setFeedback($("memoryFeedback"),
-        "第 " + (memory.pos+1) + " 个音应该是 " + expect.sol + "。从 3 个音重新挑战！", "bad");
-      $("memoryPrompt").textContent = "旋律重置，重新开始";
-      memory.seq = [];
-      memoryExtend(); memoryExtend(); memoryExtend();
-      memory.pos = 0; memoryRender();
-      setTimeout(memoryPlaySeq, 2600);
-    }
-  }
-  $("memoryStart").addEventListener("click", function(){
-    audio();
-    this.textContent = "↻ 重新开始";
-    $("memoryReplay").classList.remove("hidden");
-    memory.seq = [];
+  function memoryStartFresh(){
+    memory.seq = []; memory.replayUsed = false;
     memoryExtend(); memoryExtend(); memoryExtend();
     memoryPlaySeq();
+  }
+  function memoryTap(i, el){
+    if(memory.phase === "idle"){
+      audio(); tone(MEM_NOTES[i].m, null, 1.0, 0.46); lightPad(i, 300);
+      return;
+    }
+    if(memory.phase !== "input") return;
+    audio(); tone(MEM_NOTES[i].m, null, 1.0, 0.46); lightPad(i, 300);
+    if(i === memory.seq[memory.pos]){
+      memory.pos++;
+      if(memory.pos >= memory.seq.length){
+        memory.phase = "done"; memory.lastSuccess = true;
+        var len = memory.seq.length;
+        if(len > memory.bestLen) memory.bestLen = len;
+        var base = 60 + len * 20;
+        if(memory.replayUsed) base = Math.round(base / 2);
+        var pts = award(base);
+        setPrompt($("memoryPrompt"), "全记住了", "点按钮听下一段更长的旋律");
+        setFeedback($("memoryFeedback"),
+          len + " 个音一音不差！" + (memory.replayUsed ? "（重听过，得分减半）" : "") +
+          " +" + pts + " 分。", "good");
+        jingle(true);
+      }
+      memoryRender();
+    } else {
+      memory.phase = "done"; memory.lastSuccess = false;
+      breakStreak();
+      el.classList.add("wrongpick", "shake");
+      var expectIdx = memory.seq[memory.pos];
+      memPadEls[expectIdx].classList.add("reveal");
+      var expect = MEM_NOTES[expectIdx];
+      setPrompt($("memoryPrompt"), "本轮结束", "金框的音块才是该点的那个");
+      setFeedback($("memoryFeedback"),
+        "第 " + (memory.pos+1) + " 个音应该是 " + expect.sol + "（" + noteName(expect.m) +
+        "）。连对清零，从 3 个音重新挑战。", "bad");
+      tone(expect.m, audio().currentTime + 0.45, 1.2, 0.46);
+      jingle(false);
+      memoryRender();
+    }
+  }
+  function memoryStop(silent){
+    haltActivity();
+    memory.phase = "idle"; memory.seq = []; memory.pos = 0; memory.replayUsed = false;
+    clearPadMarks();
+    if(!silent){
+      setPrompt($("memoryPrompt"), "已停止", "最长纪录保留，点「开始」从 3 个音重新挑战；音块可自由点");
+      setFeedback($("memoryFeedback"), "", "");
+    }
+    memoryRender();
+  }
+  $("memoryPrimary").addEventListener("click", function(){
+    if(memory.phase === "idle") memoryStartFresh();
+    else if(memory.phase === "done"){
+      if(memory.lastSuccess){
+        memory.replayUsed = false;
+        memoryExtend();
+        memoryPlaySeq();
+      } else memoryStartFresh();
+    }
   });
   $("memoryReplay").addEventListener("click", function(){
-    if(memory.seq.length && memory.phase !== "listening") memoryPlaySeq();
+    if(memory.phase === "listening") memoryPlaySeq();
+    else if(memory.phase === "input" && !memory.replayUsed){
+      memory.replayUsed = true;
+      memoryPlaySeq();
+      setFeedback($("memoryFeedback"), "重听一次，本轮得分减半。", "warn");
+    }
+  });
+  $("memoryStop").addEventListener("click", function(){ memoryStop(false); });
+  $("memoryReset").addEventListener("click", function(){
+    memory.bestLen = 0;
+    memoryStop(true);
+    setPrompt($("memoryPrompt"), "已重置", "点「开始」听第一段旋律");
+    setFeedback($("memoryFeedback"), "", "");
+    memoryRender();
   });
   memoryRender();
-  renderScore();
+
+  /* ============ 标签切换：停掉当前轮，保留等级/进度/分数 ============ */
+  var tabs = document.querySelectorAll(".tab");
+  var currentGame = "pitch";
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      if(tab.dataset.game === currentGame) return;
+      pitchStop(true); rhythmStop(true); memoryStop(true);
+      currentGame = tab.dataset.game;
+      tabs.forEach(function(t){ t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+      ["pitch","rhythm","memory"].forEach(function(g){
+        $("stage-"+g).classList.toggle("hidden", g !== currentGame);
+      });
+      if(currentGame === "pitch" && pitch.started)
+        setPrompt($("pitchPrompt"), "已暂停", "等级和进度保留，点「继续听音」出新题");
+      if(currentGame === "rhythm" && rhythm.started)
+        setPrompt($("rhythmPrompt"), "已暂停", "等级和进度保留，点「继续」听新的一段");
+      if(currentGame === "memory" && memory.bestLen)
+        setPrompt($("memoryPrompt"), "已暂停", "最长纪录 " + memory.bestLen + " 个音，点「开始」重新挑战");
+    });
+  });
 })();
 </script>
 </body>
