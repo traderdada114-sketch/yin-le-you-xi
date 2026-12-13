@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>音乐游戏</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#141126; --bg2:#1d1838; --panel:#221c42; --panel2:#2a2352;
+    --ink:#f4f1ff; --muted:#b6aede; --line:#3a3170;
+    --gold:#ffc94d; --good:#3ddc97; --bad:#ff6b81; --accent:#8b7bff;
+    --do:#ff5a5a; --re:#ff9f43; --mi:#ffd93d; --fa:#3ddc97; --sol:#38b6ff; --la:#8b7bff; --si:#e06bff;
+    --radius:18px;
+    --shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#efeafd; --bg2:#e2d9fb; --panel:#ffffff; --panel2:#f4f0ff;
+      --ink:#241c4d; --muted:#6a5f9e; --line:#d8cff5;
+      --shadow:0 14px 32px rgba(60,40,140,.16);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(139,123,255,.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(56,182,255,.22), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:18px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  .staff{position:relative;height:54px;margin:2px 0 6px;opacity:.9;color:var(--ink)}
+  .staff svg{width:100%;height:100%;display:block}
+  .lead{font-size:15px;color:var(--muted);margin:0 2px 14px;line-height:1.6}
+  .lead b{color:var(--ink)}
+  .scorebar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{flex:1 1 100px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);}
+  .chip .k{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  .chip .v{font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .chip .v small{font-size:13px;color:var(--muted);font-weight:600}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:var(--radius);padding:14px 10px 12px;cursor:pointer;text-align:center;font:inherit;transition:transform .12s ease,border-color .12s ease,background .12s ease;min-height:84px;}
+  .tab:hover{transform:translateY(-2px)}
+  .tab .glyph{font-size:26px;line-height:1;display:block;margin-bottom:6px}
+  .tab .t{font-weight:800;font-size:16px;display:block}
+  .tab .d{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+  .tab[aria-selected="true"]{background:var(--panel2);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset, var(--shadow)}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px 18px 22px;position:relative;overflow:hidden;}
+  .stage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .stage h2{margin:0;font-size:22px}
+  .stage .rule{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0 0;max-width:560px}
+  .level{font-size:13px;font-weight:700;color:var(--gold);border:1px solid var(--line);background:var(--panel2);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .prompt{margin:18px 0 6px;text-align:center;font-size:19px;font-weight:800;min-height:30px;line-height:1.5;}
+  .prompt .sub{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+  .feedback{text-align:center;min-height:26px;font-size:15px;font-weight:700;margin:4px 0 10px;line-height:1.5}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+  .btn{appearance:none;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;padding:13px 22px;border-radius:999px;min-height:48px;background:linear-gradient(135deg,var(--accent),#6a4dff);color:#fff;box-shadow:0 10px 22px rgba(106,77,255,.35);transition:transform .12s ease,opacity .12s ease;}
+  .btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .dots{display:flex;gap:7px;justify-content:center;margin:12px 0 2px;min-height:12px;flex-wrap:wrap}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
+  .dot.on{background:var(--gold);transform:scale(1.25)}
+  .dot.done{background:var(--good)}
+  .piano{position:relative;display:flex;gap:5px;margin:16px auto 4px;max-width:680px}
+  .wkey{flex:1;appearance:none;border:1px solid var(--line);cursor:pointer;font:inherit;background:linear-gradient(180deg,#ffffff,#ece7fb);color:#241c4d;height:190px;border-radius:0 0 12px 12px;padding:0 0 12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;transition:transform .08s ease, filter .15s ease;position:relative;min-width:0}
+  .wkey .sol{font-size:17px;font-weight:900}
+  .wkey .nm{font-size:11px;color:#7a6fb0;font-weight:700}
+  .wkey .bar{width:70%;height:9px;border-radius:99px}
+  .wkey:active{transform:translateY(3px)}
+  .wkey.hit{filter:brightness(1.06) saturate(1.4);box-shadow:0 0 0 3px var(--good) inset}
+  .wkey.wrong{box-shadow:0 0 0 3px var(--bad) inset;animation:shake .35s ease}
+  .wkey.reveal{box-shadow:0 0 0 3px var(--gold) inset}
+  .bkey{position:absolute;top:0;width:8.5%;height:112px;z-index:2;cursor:pointer;appearance:none;border:none;border-radius:0 0 8px 8px;padding:0 0 8px;background:linear-gradient(180deg,#3a3358,#17122e);color:#cfc6f5;display:flex;align-items:flex-end;justify-content:center;font:inherit;font-size:10px;font-weight:700;box-shadow:0 8px 14px rgba(0,0,0,.4);transition:transform .08s ease;}
+  .bkey:active{transform:translateY(3px)}
+  .bkey.hit{box-shadow:0 0 0 3px var(--good) inset}
+  .bkey.wrong{box-shadow:0 0 0 3px var(--bad) inset;animation:shake .35s ease}
+  .bkey.reveal{box-shadow:0 0 0 3px var(--gold) inset}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .beatrow{display:flex;gap:10px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
+  .beat{width:52px;height:52px;border-radius:16px;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--muted);transition:all .12s ease;}
+  .beat.accent{border-color:var(--gold)}
+  .beat.playing{background:var(--gold);color:#241c4d;transform:scale(1.14);border-color:var(--gold)}
+  .beat.rest{opacity:.4}
+  .beat.userhit{background:var(--good);color:#0c2b1e;border-color:var(--good)}
+  .beat.usermiss{background:var(--bad);color:#fff;border-color:var(--bad)}
+  .pad{display:block;margin:18px auto 4px;width:min(320px,86%);height:150px;border-radius:26px;appearance:none;border:none;cursor:pointer;font:inherit;color:#fff;background:radial-gradient(circle at 50% 38%,#ff8a5c,#f04e6e 70%);box-shadow:0 16px 34px rgba(240,78,110,.4), inset 0 -8px 0 rgba(0,0,0,.18);font-size:21px;font-weight:900;letter-spacing:.06em;transition:transform .07s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+  .pad:active,.pad.pressed{transform:scale(.96)}
+  .pad:disabled{opacity:.5;cursor:default}
+  .pad small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:4px;letter-spacing:0}
+  .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;margin:18px auto 4px}
+  .mpad{appearance:none;border:none;cursor:pointer;font:inherit;color:#241c4d;height:118px;border-radius:20px;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.16), 0 10px 20px rgba(0,0,0,.22);transition:transform .09s ease, filter .15s ease;opacity:.82;}
+  .mpad small{font-size:11px;font-weight:700;opacity:.7}
+  .mpad.lit{opacity:1;filter:brightness(1.25) saturate(1.3);transform:scale(1.05)}
+  .mpad:active{transform:scale(.96)}
+  .mpad.wrong{animation:shake .35s ease;filter:grayscale(.6)}
+  .howto{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .howto h3{margin:0 0 8px;font-size:16px}
+  .howto ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.85}
+  .howto b{color:var(--ink)}
+  .hidden{display:none !important}
+  @media (max-width:560px){
+    .tabs{gap:8px}
+    .tab{padding:12px 4px 10px;min-height:76px}
+    .tab .t{font-size:14px}.tab .d{display:none}
+    .wkey{height:158px}.bkey{height:94px}
+    .wkey .sol{font-size:14px}
+    .beat{width:42px;height:42px;font-size:17px;border-radius:13px}
+    .pads{gap:8px}
+    .mpad{height:96px;font-size:16px;border-radius:16px}
+    .stage{padding:16px 12px 18px}
+    .chip .v{font-size:20px}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="staff" aria-hidden="true">
+    <svg viewBox="0 0 900 54" preserveAspectRatio="none">
+      <g stroke="currentColor" stroke-width="1.4" opacity=".35">
+        <line x1="0" y1="8" x2="900" y2="8"/><line x1="0" y1="18" x2="900" y2="18"/>
+        <line x1="0" y1="28" x2="900" y2="28"/><line x1="0" y1="38" x2="900" y2="38"/>
+        <line x1="0" y1="48" x2="900" y2="48"/>
+      </g>
+      <g font-size="30" fill="currentColor">
+        <text x="30" y="44">𝄞</text>
+        <text x="820" y="40" fill="#ffc94d">♪</text>
+        <text x="760" y="30" fill="#38b6ff">♫</text>
+        <text x="120" y="34" fill="#ff5a5a">♪</text>
+      </g>
+    </svg>
+  </div>
+
+  <p class="lead">三款把音乐知识写进规则里的小游戏：<b>耳朵听准、节奏踩稳、旋律记住</b>，才能得分升级。把声音打开，或者戴上耳机玩。</p>
+
+  <div class="scorebar" role="status" aria-label="成绩">
+    <div class="chip"><div class="k">总分</div><div class="v" id="uiScore">0</div></div>
+    <div class="chip"><div class="k">连对</div><div class="v" id="uiStreak">0 <small>连</small></div></div>
+    <div class="chip"><div class="k">最高连对</div><div class="v" id="uiBest">0 <small>连</small></div></div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="选择游戏">
+    <button class="tab" role="tab" id="tab-pitch" aria-selected="true" data-game="pitch">
+      <span class="glyph">🎧</span><span class="t">听音定位</span>
+      <span class="d">听一个音，在琴键上找到它</span>
+    </button>
+    <button class="tab" role="tab" id="tab-rhythm" aria-selected="false" data-game="rhythm">
+      <span class="glyph">🥁</span><span class="t">节奏跟打</span>
+      <span class="d">听一段节奏，原样敲回来</span>
+    </button>
+    <button class="tab" role="tab" id="tab-memory" aria-selected="false" data-game="memory">
+      <span class="glyph">🎵</span><span class="t">旋律记忆</span>
+      <span class="d">记住旋律，一音不差弹回来</span>
+    </button>
+  </div>
+
+  <section class="stage" id="stage-pitch" aria-labelledby="tab-pitch">
+    <div class="stage-head">
+      <div>
+        <h2>🎧 听音定位</h2>
+        <p class="rule">先听参考音 <b>do</b>，再听神秘音，凭耳朵判断它在音阶的哪个位置，点对应的琴键。级别越高，音域越宽，还会混进黑键。</p>
+      </div>
+      <span class="level" id="pitchLevel">第 1 级 · 白键</span>
+    </div>
+    <div class="dots" id="pitchDots"></div>
+    <p class="prompt" id="pitchPrompt">点「开始」听第一个音<span class="sub">没开局时，琴键也可以随便弹</span></p>
+    <p class="feedback" id="pitchFeedback" aria-live="polite"></p>
+    <div class="piano" id="piano" aria-label="钢琴键盘"></div>
+    <div class="controls">
+      <button class="btn" id="pitchStart">▶ 开始听音</button>
+      <button class="btn ghost hidden" id="pitchReplay">🔁 再听一次</button>
+      <button class="btn ghost hidden" id="pitchRef">🎯 听参考音 do</button>
+    </div>
+  </section>
+
+  <section class="stage hidden" id="stage-rhythm" aria-labelledby="tab-rhythm">
+    <div class="stage-head">
+      <div>
+        <h2>🥁 节奏跟打</h2>
+        <p class="rule">先听一小节节奏（亮起的格子就是要敲的拍），然后跟着节拍器的速度，在大鼓上把同样的节奏敲回来。敲在拍子上、空拍不乱敲，才算过。</p>
+      </div>
+      <span class="level" id="rhythmLevel">第 1 级 · 4 拍</span>
+    </div>
+    <div class="dots" id="rhythmDots"></div>
+    <p class="prompt" id="rhythmPrompt">点「开始」听一段节奏</p>
+    <p class="feedback" id="rhythmFeedback" aria-live="polite"></p>
+    <div class="beatrow" id="beatRow" aria-hidden="true"></div>
+    <button class="pad" id="drumPad" disabled>敲这里<small>也可以按空格键</small></button>
+    <div class="controls">
+      <button class="btn" id="rhythmStart">▶ 开始</button>
+      <button class="btn ghost hidden" id="rhythmReplay">🔁 再听一次</button>
+    </div>
+  </section>
+
+  <section class="stage hidden" id="stage-memory" aria-labelledby="tab-memory">
+    <div class="stage-head">
+      <div>
+        <h2>🎵 旋律记忆</h2>
+        <p class="rule">听一段旋律亮起的音块，然后按同样的顺序点回来。每一轮旋律都会变长一个音，记错一个就从头再来——看你能记到多长。</p>
+      </div>
+      <span class="level" id="memoryLevel">旋律长度 3</span>
+    </div>
+    <div class="dots" id="memoryDots"></div>
+    <p class="prompt" id="memoryPrompt">点「开始」听第一段旋律</p>
+    <p class="feedback" id="memoryFeedback" aria-live="polite"></p>
+    <div class="pads" id="memoryPads"></div>
+    <div class="controls">
+      <button class="btn" id="memoryStart">▶ 开始</button>
+      <button class="btn ghost hidden" id="memoryReplay">🔁 再听一次</button>
+    </div>
+  </section>
+
+  <div class="howto">
+    <h3>怎么玩得更好</h3>
+    <ul>
+      <li><b>听音定位：</b>先在心里唱一遍 do–re–mi–fa–sol–la–si，再把神秘音往音阶上对。答对 5 题升一级。</li>
+      <li><b>节奏跟打：</b>听的时候跟着点头数拍子；空拍（暗格子）要忍住不敲，这也是节奏的一部分。</li>
+      <li><b>旋律记忆：</b>把旋律唱出来再点，嘴巴记住的比眼睛牢。颜色顺序和音高顺序一致：红低、紫高。</li>
+      <li>连对越长，每题得分越高。三个游戏的分数记在一起，换着玩不丢分。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var AC = null, master = null;
+  function audio(){
+    if(!AC){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      AC = new Ctx();
+      master = AC.createGain(); master.gain.value = 0.9;
+      var comp = AC.createDynamicsCompressor();
+      master.connect(comp); comp.connect(AC.destination);
+    }
+    if(AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function midiFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function tone(midi, when, dur, vol){
+    var ctx = audio(), t = when || ctx.currentTime;
+    dur = dur || 1.4; vol = vol || 0.5;
+    var f = midiFreq(midi);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(vol * 0.35, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = Math.min(6500, f * 9); lp.Q.value = 0.4;
+    g.connect(lp); lp.connect(master);
+    [[1,1],[2,0.45],[3,0.18],[4,0.07]].forEach(function(p){
+      var o = ctx.createOscillator();
+      o.type = p[0] === 1 ? "triangle" : "sine";
+      o.frequency.value = f * p[0];
+      var og = ctx.createGain(); og.gain.value = p[1];
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+  function drum(when, accent){
+    var ctx = audio(), t = when || ctx.currentTime;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(accent ? 190 : 160, t);
+    o.frequency.exponentialRampToValueAtTime(52, t + 0.14);
+    g.gain.setValueAtTime(accent ? 0.85 : 0.6, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+    var nb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+    var d = nb.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+    var ns = ctx.createBufferSource(); ns.buffer = nb;
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
+    var ng = ctx.createGain(); ng.gain.value = 0.16;
+    ns.connect(hp); hp.connect(ng); ng.connect(master); ns.start(t);
+  }
+  function click(when, accent){
+    var ctx = audio(), t = when || ctx.currentTime;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = accent ? 1560 : 1040;
+    g.gain.setValueAtTime(accent ? 0.28 : 0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
+  }
+  function jingle(good){
+    var ctx = audio(), t = ctx.currentTime;
+    if(good){ [72,76,79,84].forEach(function(m,i){ tone(m, t + i*0.09, 0.9, 0.32); }); }
+    else { tone(55, t, 0.5, 0.3); tone(54, t + 0.16, 0.7, 0.3); }
+  }
+
+  var score = 0, streak = 0, best = 0;
+  var uiScore = document.getElementById("uiScore"),
+      uiStreak = document.getElementById("uiStreak"),
+      uiBest = document.getElementById("uiBest");
+  function renderScore(){
+    uiScore.textContent = score;
+    uiStreak.innerHTML = streak + " <small>连</small>";
+    uiBest.innerHTML = best + " <small>连</small>";
+  }
+  function award(base){
+    streak++; if(streak > best) best = streak;
+    var pts = base + Math.min(50, streak * 5);
+    score += pts; renderScore();
+    return pts;
+  }
+  function breakStreak(){ streak = 0; renderScore(); }
+  function $(id){ return document.getElementById(id); }
+  function setFeedback(el, text, kind){
+    el.textContent = text;
+    el.className = "feedback" + (kind ? " " + kind : "");
+  }
+  function renderDots(el, total, done, current){
+    el.innerHTML = "";
+    for(var i=0;i<total;i++){
+      var d = document.createElement("span");
+      d.className = "dot" + (i < done ? " done" : (i === current ? " on" : ""));
+      el.appendChild(d);
+    }
+  }
+  var PRAISE = ["耳朵真准！","就是这个音！","听得太准了！","完美！","好耳朵！"];
+  function praise(){ return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
+
+  var tabs = document.querySelectorAll(".tab");
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      audio();
+      tabs.forEach(function(t){ t.setAttribute("aria-selected","false"); });
+      tab.setAttribute("aria-selected","true");
+      ["pitch","rhythm","memory"].forEach(function(g){
+        $("stage-"+g).classList.toggle("hidden", g !== tab.dataset.game);
+      });
+    });
+  });
+
+  /* ---------- 游戏一：听音定位 ---------- */
+  var SOL = {0:"do",2:"re",4:"mi",5:"fa",7:"sol",9:"la",11:"si"};
+  var SOLCOLOR = {0:"var(--do)",2:"var(--re)",4:"var(--mi)",5:"var(--fa)",7:"var(--sol)",9:"var(--la)",11:"var(--si)"};
+  var NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+  function noteName(m){ return NAMES[m % 12] + (Math.floor(m/12) - 1); }
+
+  var pitch = { level:1, correctInLevel:0, target:null, tries:0, playing:false, accepting:false, lastTarget:null };
+  var PITCH_LEVELS = [
+    {label:"第 1 级 · 白键 do–si", pool:[60,62,64,65,67,69,71]},
+    {label:"第 2 级 · 加上高音 do", pool:[60,62,64,65,67,69,71,72]},
+    {label:"第 3 级 · 混入黑键", pool:[60,61,62,63,64,65,66,67,68,69,70,71,72]},
+    {label:"第 4 级 · 宽音域挑战", pool:[60,61,62,63,64,65,66,67,68,69,70,71,72]}
+  ];
+  var pianoEl = $("piano"), keyEls = {};
+  function buildPiano(){
+    pianoEl.innerHTML = ""; keyEls = {};
+    [60,62,64,65,67,69,71,72].forEach(function(m){
+      var b = document.createElement("button");
+      b.className = "wkey"; b.type = "button";
+      b.setAttribute("aria-label", "琴键 " + noteName(m) + " " + (SOL[m%12]||""));
+      b.innerHTML = '<span class="bar" style="background:' + SOLCOLOR[m%12] + '"></span>' +
+                    '<span class="sol">' + (m===72 ? "do′" : SOL[m%12]) + '</span>' +
+                    '<span class="nm">' + noteName(m) + '</span>';
+      b.addEventListener("click", function(){ pitchAnswer(m, b); });
+      pianoEl.appendChild(b); keyEls[m] = b;
+    });
+    var blackAfter = {61:0, 63:1, 66:3, 68:4, 70:5};
+    Object.keys(blackAfter).forEach(function(ms){
+      var m = +ms, idx = blackAfter[m];
+      var b = document.createElement("button");
+      b.className = "bkey"; b.type = "button";
+      b.textContent = NAMES[m%12];
+      b.setAttribute("aria-label", "琴键 " + noteName(m));
+      b.style.left = "calc(" + ((idx+1)/8*100) + "% - 4.25%)";
+      b.addEventListener("click", function(){ pitchAnswer(m, b); });
+      pianoEl.appendChild(b); keyEls[m] = b;
+    });
+  }
+  buildPiano();
+  function pitchLevelCfg(){ return PITCH_LEVELS[Math.min(pitch.level, PITCH_LEVELS.length) - 1]; }
+  function pitchRenderLevel(){
+    $("pitchLevel").textContent = pitchLevelCfg().label;
+    renderDots($("pitchDots"), 5, pitch.correctInLevel, pitch.playing ? pitch.correctInLevel : -1);
+  }
+  function pitchPlayTarget(withRef){
+    var ctx = audio(), t = ctx.currentTime + 0.05;
+    if(withRef){ tone(60, t, 1.1, 0.42); tone(pitch.target, t + 0.85, 1.6, 0.5); }
+    else tone(pitch.target, t, 1.6, 0.5);
+  }
+  function pitchNext(){
+    var cfg = pitchLevelCfg(), m;
+    do { m = cfg.pool[Math.floor(Math.random()*cfg.pool.length)]; }
+    while(m === pitch.lastTarget && cfg.pool.length > 1);
+    pitch.target = m; pitch.lastTarget = m; pitch.tries = 0;
+    pitch.playing = true; pitch.accepting = true;
+    Object.keys(keyEls).forEach(function(k){ keyEls[k].classList.remove("hit","wrong","reveal"); });
+    $("pitchPrompt").innerHTML = "神秘音是哪个？<span class='sub'>先听 do，再听神秘音，然后点琴键</span>";
+    setFeedback($("pitchFeedback"), "", "");
+    pitchRenderLevel();
+    pitchPlayTarget(true);
+  }
+  function pitchAnswer(m, el){
+    audio();
+    if(!pitch.playing || !pitch.accepting){
+      tone(m, null, 1.2, 0.45);
+      el.classList.add("hit");
+      setTimeout(function(){ el.classList.remove("hit"); }, 350);
+      return;
+    }
+    tone(m, null, 1.2, 0.45);
+    if(m === pitch.target){
+      pitch.accepting = false;
+      el.classList.add("hit");
+      var pts = award(pitch.tries === 0 ? 100 : 50);
+      pitch.correctInLevel++;
+      var sol = SOL[m % 12];
+      setFeedback($("pitchFeedback"),
+        praise() + " 这是 " + noteName(m) + (sol ? "（" + sol + "）" : "") + "，+" + pts + " 分", "good");
+      if(pitch.correctInLevel >= 5){
+        pitch.correctInLevel = 0;
+        if(pitch.level < PITCH_LEVELS.length){
+          pitch.level++;
+          $("pitchPrompt").textContent = "🎉 升级！难度提高了";
+          jingle(true);
+        } else {
+          $("pitchPrompt").textContent = "🏆 最高级也难不倒你，继续刷分！";
+          jingle(true);
+        }
+      } else {
+        $("pitchPrompt").textContent = "答对了，下一题马上来…";
+      }
+      pitchRenderLevel();
+      setTimeout(pitchNext, 1500);
+    } else {
+      pitch.tries++;
+      el.classList.add("wrong");
+      setTimeout(function(){ el.classList.remove("wrong"); }, 600);
+      var dir = m < pitch.target ? "神秘音比这个更高 ↑" : "神秘音比这个更低 ↓";
+      if(pitch.tries >= 3){
+        pitch.accepting = false;
+        breakStreak();
+        var tEl = keyEls[pitch.target];
+        if(tEl) tEl.classList.add("reveal");
+        var tsol = SOL[pitch.target % 12];
+        setFeedback($("pitchFeedback"),
+          "答案是 " + noteName(pitch.target) + (tsol ? "（" + tsol + "）" : "") + "，金框那个键。听它再唱一遍，下一题加油！", "bad");
+        tone(pitch.target, audio().currentTime + 0.35, 1.6, 0.5);
+        pitchRenderLevel();
+        setTimeout(pitchNext, 2400);
+      } else {
+        setFeedback($("pitchFeedback"), "不对哦，" + dir + "（还剩 " + (3 - pitch.tries) + " 次机会）", "bad");
+      }
+    }
+  }
+  $("pitchStart").addEventListener("click", function(){
+    audio();
+    this.textContent = "↻ 重新开始";
+    $("pitchReplay").classList.remove("hidden");
+    $("pitchRef").classList.remove("hidden");
+    pitch.level = 1; pitch.correctInLevel = 0; pitch.lastTarget = null;
+    pitchNext();
+  });
+  $("pitchReplay").addEventListener("click", function(){ if(pitch.playing) pitchPlayTarget(false); });
+  $("pitchRef").addEventListener("click", function(){ if(pitch.playing) pitchPlayTarget(true); });
+  pitchRenderLevel();
+
+  /* ---------- 游戏二：节奏跟打 ---------- */
+  var rhythm = { level:1, correctInLevel:0, pattern:[], bpm:88, phase:"idle", startAt:0, hits:[], timers:[] };
+  var RHYTHM_LEVELS = [
+    {label:"第 1 级 · 4 拍", beats:4, density:0.65, bpm:88},
+    {label:"第 2 级 · 6 拍", beats:6, density:0.6, bpm:96},
+    {label:"第 3 级 · 8 拍", beats:8, density:0.55, bpm:104},
+    {label:"第 4 级 · 8 拍加速", beats:8, density:0.5, bpm:120}
+  ];
+  function rhythmCfg(){ return RHYTHM_LEVELS[Math.min(rhythm.level, RHYTHM_LEVELS.length) - 1]; }
+  function rhythmRenderLevel(){
+    $("rhythmLevel").textContent = rhythmCfg().label + " · " + rhythmCfg().bpm + " BPM";
+    renderDots($("rhythmDots"), 4, rhythm.correctInLevel, rhythm.phase !== "idle" ? rhythm.correctInLevel : -1);
+  }
+  function clearTimers(){ rhythm.timers.forEach(clearTimeout); rhythm.timers = []; }
+  function later(fn, ms){ rhythm.timers.push(setTimeout(fn, ms)); }
+  function buildBeatRow(showPattern){
+    var row = $("beatRow"); row.innerHTML = "";
+    rhythm.pattern.forEach(function(on, i){
+      var d = document.createElement("div");
+      d.className = "beat" + (i % 4 === 0 ? " accent" : "") + (showPattern && !on ? " rest" : "");
+      d.textContent = showPattern ? (on ? "●" : "·") : (i + 1);
+      row.appendChild(d);
+    });
+  }
+  function flashBeat(i, cls){
+    var cells = $("beatRow").children;
+    if(!cells[i]) return;
+    cells[i].classList.add(cls);
+    setTimeout(function(){ cells[i].classList.remove(cls); }, 260);
+  }
+  function newPattern(){
+    var cfg = rhythmCfg(), p = [];
+    for(var i=0;i<cfg.beats;i++) p.push(Math.random() < cfg.density);
+    p[0] = true;
+    if(p.filter(Boolean).length < 2) p[cfg.beats-1] = true;
+    rhythm.pattern = p; rhythm.bpm = cfg.bpm;
+  }
+  function rhythmListen(done){
+    clearTimers();
+    rhythm.phase = "listening";
+    $("drumPad").disabled = true;
+    buildBeatRow(true);
+    $("rhythmPrompt").innerHTML = "👂 先听一遍<span class='sub'>亮起 ● 的拍子要敲，· 是空拍</span>";
+    setFeedback($("rhythmFeedback"), "", "");
+    var ctx = audio(), spb = 60 / rhythm.bpm, t0 = ctx.currentTime + 0.25;
+    rhythm.pattern.forEach(function(on, i){
+      click(t0 + i*spb, i % 4 === 0);
+      if(on) drum(t0 + i*spb, i % 4 === 0);
+      later(function(){ flashBeat(i, "playing"); }, (t0 + i*spb - ctx.currentTime) * 1000);
+    });
+    later(done, (rhythm.pattern.length * spb + 0.5) * 1000);
+  }
+  function rhythmPlay(){
+    rhythm.phase = "countin";
+    rhythm.hits = [];
+    buildBeatRow(false);
+    $("rhythmPrompt").innerHTML = "🥁 准备——预备拍之后敲回来<span class='sub'>跟着节拍器，空拍不要敲</span>";
+    var ctx = audio(), spb = 60 / rhythm.bpm;
+    var countT = ctx.currentTime + 0.3;
+    for(var c=0;c<4;c++) click(countT + c*spb, c === 0);
+    var startAt = countT + 4*spb;
+    rhythm.startAt = startAt;
+    rhythm.pattern.forEach(function(on, i){
+      click(startAt + i*spb, i % 4 === 0);
+      later(function(){ flashBeat(i, "playing"); }, (startAt + i*spb - ctx.currentTime) * 1000);
+    });
+    later(function(){
+      rhythm.phase = "playing";
+      $("drumPad").disabled = false;
+      $("rhythmPrompt").textContent = "🥁 敲！";
+    }, (startAt - ctx.currentTime) * 1000 - 120);
+    later(rhythmJudge, (startAt + rhythm.pattern.length*spb + 0.45 - ctx.currentTime) * 1000);
+  }
+  function rhythmJudge(){
+    rhythm.phase = "judging";
+    $("drumPad").disabled = true;
+    var spb = 60 / rhythm.bpm, tol = spb * 0.42;
+    var used = rhythm.hits.slice(), ok = 0, need = 0, extra = 0;
+    var cells = $("beatRow").children;
+    rhythm.pattern.forEach(function(on, i){
+      var bt = rhythm.startAt + i*spb;
+      var idx = -1, bestErr = 1e9;
+      used.forEach(function(h, j){
+        var e = Math.abs(h - bt);
+        if(e < bestErr){ bestErr = e; idx = j; }
+      });
+      var matched = idx >= 0 && bestErr <= tol;
+      if(matched) used.splice(idx, 1);
+      if(on){
+        need++;
+        if(matched){ ok++; cells[i].className = "beat userhit"; cells[i].textContent = "✓"; }
+        else { cells[i].className = "beat usermiss"; cells[i].textContent = "✗"; }
+      } else if(matched){
+        extra++;
+        cells[i].className = "beat usermiss"; cells[i].textContent = "✗";
+      } else {
+        cells[i].className = "beat rest"; cells[i].textContent = "·";
+      }
+    });
+    extra += used.length;
+    var perfect = (ok === need && extra === 0);
+    var good = !perfect && ok >= Math.ceil(need * 0.75) && extra <= 1;
+    if(perfect || good){
+      var pts = award(perfect ? 150 : 80);
+      rhythm.correctInLevel++;
+      setFeedback($("rhythmFeedback"),
+        (perfect ? "🎯 一拍不差，完美！" : "👍 节奏基本踩稳了！") + " +" + pts + " 分", "good");
+      if(rhythm.correctInLevel >= 4){
+        rhythm.correctInLevel = 0;
+        if(rhythm.level < RHYTHM_LEVELS.length){
+          rhythm.level++;
+          $("rhythmPrompt").textContent = "🎉 升级！拍子变长了";
+          jingle(true);
+        } else $("rhythmPrompt").textContent = "🏆 最高级节奏大师，继续刷分！";
+      } else $("rhythmPrompt").textContent = "过关！下一段节奏来了…";
+      rhythmRenderLevel();
+      later(function(){ newPattern(); rhythmListen(rhythmPlay); }, 2200);
+    } else {
+      breakStreak();
+      jingle(false);
+      var why = ok < need ? "漏敲了 " + (need - ok) + " 拍" : "空拍多敲了";
+      if(extra > 0 && ok < need) why += "，还多敲了 " + extra + " 下";
+      setFeedback($("rhythmFeedback"), "差一点：" + why + "。再听一遍，跟着点头数拍子。", "bad");
+      $("rhythmPrompt").textContent = "没过关，同一段再来一次";
+      rhythmRenderLevel();
+      later(function(){ rhythmListen(rhythmPlay); }, 2600);
+    }
+  }
+  function drumHit(){
+    audio();
+    var pad = $("drumPad");
+    pad.classList.add("pressed");
+    setTimeout(function(){ pad.classList.remove("pressed"); }, 110);
+    if(rhythm.phase === "playing"){
+      drum(null, false);
+      rhythm.hits.push(audio().currentTime);
+    }
+  }
+  $("drumPad").addEventListener("pointerdown", function(e){ e.preventDefault(); drumHit(); });
+  document.addEventListener("keydown", function(e){
+    if(e.code === "Space" && !$("stage-rhythm").classList.contains("hidden")){
+      e.preventDefault();
+      if(!$("drumPad").disabled) drumHit();
+    }
+  });
+  $("rhythmStart").addEventListener("click", function(){
+    audio();
+    this.textContent = "↻ 重新开始";
+    $("rhythmReplay").classList.remove("hidden");
+    rhythm.level = 1; rhythm.correctInLevel = 0;
+    rhythmRenderLevel();
+    newPattern();
+    rhythmListen(rhythmPlay);
+  });
+  $("rhythmReplay").addEventListener("click", function(){
+    if(rhythm.phase === "listening" || rhythm.phase === "countin" || rhythm.phase === "playing"){
+      rhythmListen(rhythmPlay);
+    }
+  });
+  rhythm.pattern = [true,false,true,false];
+  buildBeatRow(true);
+  rhythmRenderLevel();
+
+  /* ---------- 游戏三：旋律记忆 ---------- */
+  var MEM_NOTES = [
+    {m:60, sol:"do", color:"#ff5a5a"},
+    {m:62, sol:"re", color:"#ff9f43"},
+    {m:64, sol:"mi", color:"#ffd93d"},
+    {m:65, sol:"fa", color:"#3ddc97"},
+    {m:67, sol:"sol", color:"#38b6ff"},
+    {m:69, sol:"la", color:"#8b7bff"},
+    {m:71, sol:"si", color:"#e06bff"},
+    {m:72, sol:"do′", color:"#ff7eb6"}
+  ];
+  var memory = { seq: [], pos: 0, phase: "idle", bestLen: 0 };
+  var memPadEls = [];
+  (function buildMemoryPads(){
+    var box = $("memoryPads");
+    MEM_NOTES.forEach(function(n, i){
+      var b = document.createElement("button");
+      b.className = "mpad"; b.type = "button";
+      b.style.background = n.color;
+      b.innerHTML = n.sol + "<small>" + noteName(n.m) + "</small>";
+      b.setAttribute("aria-label", "音块 " + n.sol);
+      b.addEventListener("click", function(){ memoryTap(i, b); });
+      box.appendChild(b); memPadEls.push(b);
+    });
+  })();
+  function memoryRender(){
+    $("memoryLevel").textContent = "旋律长度 " + Math.max(3, memory.seq.length) +
+      (memory.bestLen ? " · 最长记住 " + memory.bestLen : "");
+    renderDots($("memoryDots"), memory.seq.length, memory.pos,
+               memory.phase === "input" ? memory.pos : -1);
+  }
+  function lightPad(i, dur){
+    memPadEls[i].classList.add("lit");
+    setTimeout(function(){ memPadEls[i].classList.remove("lit"); }, dur || 380);
+  }
+  function memoryPlaySeq(){
+    memory.phase = "listening"; memory.pos = 0;
+    $("memoryPrompt").innerHTML = "👂 听旋律…<span class='sub'>在心里跟着唱一遍</span>";
+    setFeedback($("memoryFeedback"), "", "");
+    memoryRender();
+    var ctx = audio(), step = memory.seq.length > 7 ? 0.42 : 0.52;
+    var t0 = ctx.currentTime + 0.35;
+    memory.seq.forEach(function(nIdx, i){
+      tone(MEM_NOTES[nIdx].m, t0 + i*step, 1.0, 0.46);
+      setTimeout(function(){ lightPad(nIdx, step*760); }, (t0 + i*step - ctx.currentTime)*1000);
+    });
+    setTimeout(function(){
+      memory.phase = "input";
+      $("memoryPrompt").innerHTML = "🎹 轮到你了<span class='sub'>按同样的顺序点回来（" + memory.seq.length + " 个音）</span>";
+      memoryRender();
+    }, (memory.seq.length*step + 0.55)*1000);
+  }
+  function memoryExtend(){
+    var n;
+    do { n = Math.floor(Math.random()*MEM_NOTES.length); }
+    while(memory.seq.length && n === memory.seq[memory.seq.length-1]);
+    memory.seq.push(n);
+  }
+  function memoryTap(i, el){
+    audio();
+    tone(MEM_NOTES[i].m, null, 1.0, 0.46);
+    lightPad(i, 300);
+    if(memory.phase !== "input") return;
+    if(i === memory.seq[memory.pos]){
+      memory.pos++;
+      memoryRender();
+      if(memory.pos >= memory.seq.length){
+        memory.phase = "done";
+        var len = memory.seq.length;
+        if(len > memory.bestLen) memory.bestLen = len;
+        var pts = award(60 + len * 20);
+        setFeedback($("memoryFeedback"),
+          "🧠 " + len + " 个音全记住了！+" + pts + " 分，旋律再加长一个音…", "good");
+        $("memoryPrompt").textContent = "太棒了，听下一段更长的";
+        memoryRender();
+        setTimeout(function(){ memoryExtend(); memoryPlaySeq(); }, 1700);
+      }
+    } else {
+      memory.phase = "done";
+      breakStreak();
+      el.classList.add("wrong");
+      setTimeout(function(){ el.classList.remove("wrong"); }, 600);
+      jingle(false);
+      var expect = MEM_NOTES[memory.seq[memory.pos]];
+      setFeedback($("memoryFeedback"),
+        "第 " + (memory.pos+1) + " 个音应该是 " + expect.sol + "。从 3 个音重新挑战！", "bad");
+      $("memoryPrompt").textContent = "旋律重置，重新开始";
+      memory.seq = [];
+      memoryExtend(); memoryExtend(); memoryExtend();
+      memory.pos = 0; memoryRender();
+      setTimeout(memoryPlaySeq, 2600);
+    }
+  }
+  $("memoryStart").addEventListener("click", function(){
+    audio();
+    this.textContent = "↻ 重新开始";
+    $("memoryReplay").classList.remove("hidden");
+    memory.seq = [];
+    memoryExtend(); memoryExtend(); memoryExtend();
+    memoryPlaySeq();
+  });
+  $("memoryReplay").addEventListener("click", function(){
+    if(memory.seq.length && memory.phase !== "listening") memoryPlaySeq();
+  });
+  memoryRender();
+  renderScore();
+})();
+</script>
+</body>
+</html>
